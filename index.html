@@ -1,0 +1,4090 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaAds - Criar campanha</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --bg-accent: #e7eef8;
+      --surface: #ffffff;
+      --surface-soft: #f8fbff;
+      --surface-strong: #eef4fb;
+      --text: #142033;
+      --muted: #617189;
+      --line: #d9e3f0;
+      --primary: #1769ff;
+      --primary-strong: #0d4fd6;
+      --primary-soft: rgba(23, 105, 255, 0.1);
+      --accent: #12b3a8;
+      --warning: #f59e0b;
+      --danger: #e24a4a;
+      --success: #19a463;
+      --shadow-sm: 0 10px 30px rgba(20, 32, 51, 0.08);
+      --shadow-lg: 0 18px 50px rgba(20, 32, 51, 0.12);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --sidebar-width: 308px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      overflow-x: clip;
+      background:
+        radial-gradient(circle at top left, rgba(18, 179, 168, 0.12), transparent 24%),
+        radial-gradient(circle at top right, rgba(23, 105, 255, 0.12), transparent 22%),
+        linear-gradient(180deg, #f7faff 0%, var(--bg) 100%);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(270px, var(--sidebar-width)) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .page-shell > * {
+      min-width: 0;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(217, 227, 240, 0.85);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .sticky-column {
+      position: sticky;
+      top: 24px;
+    }
+
+    .sidebar,
+    .summary {
+      padding: 18px;
+    }
+
+    .sidebar {
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      scrollbar-width: thin;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #3ac0ff);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 14px 24px rgba(23, 105, 255, 0.2);
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .sidebar-meta {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mini-stat {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+
+    .mini-stat span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .section-nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .sidebar-summary {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .sidebar-summary h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .sidebar-summary > p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: 0.2s ease;
+    }
+
+    .nav-item:hover {
+      transform: translateY(-1px);
+      border-color: #bfd1ea;
+      box-shadow: 0 10px 24px rgba(20, 32, 51, 0.06);
+    }
+
+    .nav-item.active {
+      border-color: rgba(23, 105, 255, 0.35);
+      background: linear-gradient(180deg, #fafdff 0%, #eff5ff 100%);
+    }
+
+    .nav-item.complete .nav-bullet {
+      background: rgba(25, 164, 99, 0.14);
+      color: var(--success);
+    }
+
+    .nav-bullet {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .nav-label {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .nav-caption {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .main {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(23, 105, 255, 0.96), rgba(18, 179, 168, 0.92)),
+        #0f3e98;
+      color: #fff;
+      padding: 22px;
+      border-radius: var(--radius-xl);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -80px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      filter: blur(2px);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .hero-top > * {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.08;
+      max-width: 680px;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14px;
+    }
+
+    .progress-card {
+      min-width: 220px;
+      width: min(100%, 240px);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .progress-card span {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 8px;
+    }
+
+    .progress-card strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #fff, #d5fff9);
+      transition: width 0.25s ease;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top-actions > * {
+      min-width: 0;
+    }
+
+    .helper-note {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(23, 105, 255, 0.2);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--primary);
+      border: 1px solid rgba(23, 105, 255, 0.16);
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn-ai {
+      background: linear-gradient(135deg, #0f172a, #1769ff 55%, #12b3a8);
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn-ai span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-message {
+      display: none;
+      padding: 16px 18px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .status-message.show {
+      display: block;
+    }
+
+    .status-message.success {
+      background: rgba(25, 164, 99, 0.12);
+      border-color: rgba(25, 164, 99, 0.2);
+      color: #0c7f4d;
+    }
+
+    .status-message.error {
+      background: rgba(226, 74, 74, 0.1);
+      border-color: rgba(226, 74, 74, 0.18);
+      color: #bb2f2f;
+    }
+
+    .ai-helper-badge {
+      display: none;
+      margin-top: 10px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f5d56;
+      background: rgba(18, 179, 168, 0.12);
+      border: 1px solid rgba(18, 179, 168, 0.22);
+    }
+
+    .ai-helper-badge.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-section {
+      padding: 18px;
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      border: 1px solid rgba(217, 227, 240, 0.95);
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 21px;
+      line-height: 1.15;
+    }
+
+    .section-copy {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 780px;
+    }
+
+    .section-badge {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .subsection {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+      min-width: 0;
+    }
+
+    .subsection + .subsection {
+      margin-top: 14px;
+    }
+
+    .subsection h3,
+    .subsection h4 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .subsection p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .field-help {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      padding: 13px 14px;
+      background: #fff;
+      color: var(--text);
+      transition: 0.2s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(23, 105, 255, 0.45);
+      box-shadow: 0 0 0 4px rgba(23, 105, 255, 0.1);
+      outline: none;
+    }
+
+    .field.invalid input,
+    .field.invalid select,
+    .field.invalid textarea,
+    .field.invalid .fake-upload {
+      border-color: rgba(226, 74, 74, 0.5);
+      box-shadow: 0 0 0 4px rgba(226, 74, 74, 0.08);
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice-grid.objectives {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .choice-card,
+    .chip,
+    .placement-card,
+    .gender-card,
+    .summary-chip {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+      transition: 0.2s ease;
+    }
+
+    .choice-card,
+    .placement-card,
+    .gender-card {
+      padding: 15px;
+      cursor: pointer;
+    }
+
+    .choice-card:hover,
+    .placement-card:hover,
+    .gender-card:hover,
+    .chip:hover {
+      transform: translateY(-1px);
+      border-color: #bfd1ea;
+      box-shadow: 0 10px 24px rgba(20, 32, 51, 0.06);
+    }
+
+    .choice-card.selected,
+    .placement-card.selected,
+    .gender-card.selected,
+    .chip.selected {
+      border-color: rgba(23, 105, 255, 0.35);
+      background: linear-gradient(180deg, #fafdff 0%, #eef5ff 100%);
+      box-shadow: 0 16px 30px rgba(23, 105, 255, 0.08);
+    }
+
+    .choice-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .choice-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .choice-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      padding: 15px;
+    }
+
+    .switch-copy strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+
+    .switch-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .switch {
+      position: relative;
+      width: 58px;
+      height: 34px;
+      border-radius: 999px;
+      background: #c7d4e5;
+      flex-shrink: 0;
+      transition: 0.2s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 6px 12px rgba(20, 32, 51, 0.14);
+      transition: 0.2s ease;
+    }
+
+    .switch.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+    }
+
+    .switch.active::after {
+      left: 28px;
+    }
+
+    .inline-toggle {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .toggle-pill {
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .toggle-pill.selected {
+      border-color: rgba(23, 105, 255, 0.35);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .range-group {
+      display: grid;
+      gap: 12px;
+    }
+
+    .range-track {
+      display: grid;
+      gap: 10px;
+    }
+
+    .range-track input[type="range"] {
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      accent-color: var(--primary);
+    }
+
+    .range-summary,
+    .estimate-box,
+    .tip-card,
+    .review-box,
+    .advanced-box {
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .tip-card strong,
+    .estimate-box strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .tip-card p,
+    .estimate-box p,
+    .review-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .collapsible {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .collapsible-toggle {
+      width: 100%;
+      border: none;
+      background: var(--surface-soft);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .collapsible-toggle span:last-child {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .collapsible-content {
+      display: none;
+      padding: 18px;
+      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+    }
+
+    .collapsible.open .collapsible-content {
+      display: block;
+    }
+
+    .tag-input {
+      min-height: 48px;
+    }
+
+    .days-grid,
+    .placement-grid,
+    .preview-tabs,
+    .cta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .day-chip,
+    .preview-tab {
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .day-chip.selected,
+    .preview-tab.active {
+      color: var(--primary);
+      border-color: rgba(23, 105, 255, 0.35);
+      background: var(--primary-soft);
+    }
+
+    .time-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .time-card {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 14px;
+    }
+
+    .time-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .time-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .placement-card strong,
+    .gender-card strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .placement-card span,
+    .gender-card span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .placement-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(280px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .split > * {
+      min-width: 0;
+    }
+
+    .fake-upload {
+      border-radius: 16px;
+      border: 1px dashed #b7c8dd;
+      background: linear-gradient(180deg, #fbfdff 0%, #f4f8fc 100%);
+      padding: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .fake-upload strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .preview-card {
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: 0 18px 42px rgba(20, 32, 51, 0.08);
+    }
+
+    .preview-device {
+      background: linear-gradient(180deg, #111827 0%, #23324b 100%);
+      padding: 12px 14px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .feed-preview,
+    .story-preview {
+      padding: 18px;
+      background: #fff;
+    }
+
+    .story-preview {
+      min-height: 560px;
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(10, 20, 38, 0.12) 0%, rgba(10, 20, 38, 0.68) 100%),
+        var(--story-background, linear-gradient(135deg, #2f80ed, #56ccf2));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .preview-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .preview-name {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .preview-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .story-preview .preview-meta {
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .preview-text {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .preview-media {
+      width: 100%;
+      min-height: 260px;
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(23, 105, 255, 0.1), rgba(18, 179, 168, 0.12)),
+        var(--preview-image, linear-gradient(135deg, #e5edf9, #d7e6fb));
+      background-size: cover;
+      background-position: center;
+      display: grid;
+      place-items: center;
+      color: #47617d;
+      font-size: 13px;
+      text-align: center;
+      padding: 18px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .carousel-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .carousel-mini {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      padding: 12px;
+      min-height: 150px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .carousel-mini strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .carousel-mini span {
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .preview-link {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .preview-headline {
+      margin: 0 0 6px;
+      font-size: 17px;
+    }
+
+    .preview-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .story-preview .preview-description {
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .preview-cta {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .story-preview .preview-cta {
+      width: 100%;
+    }
+
+    .summary h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .summary > p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .summary-block {
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+      padding: 14px;
+    }
+
+    .summary-block + .summary-block {
+      margin-top: 16px;
+    }
+
+    .summary-block h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .summary-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+
+    .summary-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .kpi-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .kpi {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #ebf1f8;
+      font-size: 14px;
+    }
+
+    .kpi:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .kpi span {
+      color: var(--muted);
+    }
+
+    .summary-chip {
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 6px 0 0;
+    }
+
+    .summary-chip.ok {
+      color: var(--success);
+      border-color: rgba(25, 164, 99, 0.22);
+      background: rgba(25, 164, 99, 0.08);
+    }
+
+    .summary-chip.warn {
+      color: #b7790f;
+      border-color: rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .summary-chip.error {
+      color: #c53b3b;
+      border-color: rgba(226, 74, 74, 0.24);
+      background: rgba(226, 74, 74, 0.08);
+    }
+
+    .review-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .review-card {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+    }
+
+    .review-card h4 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .review-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .validation-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .json-box {
+      margin: 0;
+      padding: 18px;
+      border-radius: 20px;
+      background: #0f172a;
+      color: #dae6ff;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.6;
+      min-height: 280px;
+    }
+
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 20, 33, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+
+    .success-overlay.show {
+      display: flex;
+    }
+
+    .success-card {
+      width: min(960px, 100%);
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      background: #fff;
+      border-radius: 32px;
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .success-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: rgba(25, 164, 99, 0.12);
+      color: var(--success);
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .success-card h3 {
+      margin: 0 0 10px;
+      font-size: 30px;
+    }
+
+    .success-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .success-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .ai-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 60;
+      backdrop-filter: blur(8px);
+    }
+
+    .ai-overlay.show {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .ai-modal {
+      width: min(720px, 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+      border: 1px solid rgba(217, 227, 240, 0.92);
+      border-radius: 30px;
+      box-shadow: 0 28px 80px rgba(15, 23, 42, 0.22);
+      padding: 26px;
+      transform: translateY(8px);
+      animation: modalIn 0.22s ease forwards;
+    }
+
+    .ai-modal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .ai-modal h3 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .ai-modal p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .ai-modal-close {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .ai-modal textarea {
+      min-height: 190px;
+      margin-top: 18px;
+      margin-bottom: 18px;
+    }
+
+    .ai-modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .ai-modal-tip {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1400px) {
+      .page-shell {
+        max-width: 1320px;
+        grid-template-columns: minmax(250px, 286px) minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .page-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sticky-column {
+        position: static;
+      }
+
+      .sidebar {
+        max-height: none;
+        overflow: visible;
+      }
+
+      .choice-grid.objectives,
+      .grid.cols-3,
+      .grid.cols-4,
+      .review-grid,
+      .time-grid,
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      .grid.cols-2,
+      .placement-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        padding: 12px;
+        gap: 14px;
+      }
+
+      .sidebar,
+      .main,
+      .summary {
+        padding: 16px;
+      }
+
+      .hero {
+        padding: 20px;
+      }
+
+      .hero-top,
+      .top-actions,
+      .section-header {
+        flex-direction: column;
+      }
+
+      .form-section {
+        padding: 16px;
+      }
+
+      .choice-grid.objectives,
+      .grid.cols-2,
+      .grid.cols-3,
+      .grid.cols-4,
+      .placement-grid,
+      .review-grid,
+      .carousel-list {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-modal {
+        padding: 18px;
+        border-radius: 24px;
+      }
+
+      .ai-modal h3 {
+        font-size: 24px;
+      }
+
+      .ai-modal-top,
+      .ai-modal-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .ai-modal-close {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <aside class="panel sidebar sticky-column">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div>
+          <small>Workspace de mídia</small>
+          <strong>NovaAds Campaign Builder</strong>
+        </div>
+      </div>
+
+      <div class="sidebar-meta">
+        <div class="mini-stat">
+          <span>Campanha em edição</span>
+          <strong id="sidebarCampaignName">Campanha de conversão abril</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Progresso do preenchimento</span>
+          <strong id="sidebarProgressText">0% concluído</strong>
+        </div>
+      </div>
+
+      <nav class="section-nav" id="sectionNav"></nav>
+
+      <div class="sidebar-summary">
+        <h2>Resumo em tempo real</h2>
+        <p>Veja a campanha ganhar forma enquanto preenche os blocos. Isso ajuda quem está começando a entender o impacto de cada decisão.</p>
+
+        <div class="summary-block">
+          <h3>Visão geral</h3>
+          <div class="summary-list">
+            <div class="summary-item">
+              <span>Campanha</span>
+              <strong id="summaryCampaign">Campanha de conversão abril</strong>
+            </div>
+            <div class="summary-item">
+              <span>Objetivo</span>
+              <strong id="summaryObjective">Mais vendas</strong>
+            </div>
+            <div class="summary-item">
+              <span>Conta e identidade</span>
+              <strong id="summaryIdentity">Selecione uma conta e uma página</strong>
+            </div>
+            <div class="summary-item">
+              <span>Público</span>
+              <strong id="summaryAudience">Brasil, 24 a 45 anos, todos os gêneros</strong>
+            </div>
+            <div class="summary-item">
+              <span>Orçamento</span>
+              <strong id="summaryBudget">R$ 150 por dia</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <h3>Estimativas simuladas</h3>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span>Alcance estimado</span>
+              <strong id="kpiReach">6.000 a 15.000</strong>
+            </div>
+            <div class="kpi">
+              <span>Cliques estimados</span>
+              <strong id="kpiClicks">90 a 240</strong>
+            </div>
+            <div class="kpi">
+              <span>Resultados estimados</span>
+              <strong id="kpiResults">5 a 18</strong>
+            </div>
+            <div class="kpi">
+              <span>Status de publicação</span>
+              <strong id="kpiPublishStatus">Em rascunho</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <h3>Sinais de revisão</h3>
+          <div id="quickValidationChips"></div>
+        </div>
+
+        <div class="summary-block">
+          <h3>Mensagem e destino</h3>
+          <div class="summary-list">
+            <div class="summary-item">
+              <span>CTA</span>
+              <strong id="summaryCta">Saiba mais</strong>
+            </div>
+            <div class="summary-item">
+              <span>Destino</span>
+              <strong id="summaryDestination">Site</strong>
+            </div>
+            <div class="summary-item">
+              <span>Rastreamento</span>
+              <strong id="summaryTracking">Pixel principal + Purchase</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="panel main">
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="eyebrow">Criar campanha completa</div>
+            <h1>Monte sua campanha com profundidade, mas sem transformar tudo em um labirinto técnico</h1>
+            <p>
+              Preencha tudo o que você gostaria de ter em uma criação avançada de anúncios. Os campos mais sensíveis ficam explicados,
+              as configurações avançadas ficam recolhidas quando necessário e o resumo acompanha cada escolha em tempo real.
+            </p>
+          </div>
+
+          <div class="progress-card">
+            <span>Preenchimento geral</span>
+            <strong id="progressPercent">0%</strong>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="top-actions">
+        <div class="helper-note">
+          O que você quer alcançar com essa campanha? Comece pelos blocos principais e abra as configurações avançadas só quando fizer sentido.
+          <div class="ai-helper-badge" id="aiHelperBadge">Preenchido com sugestões da IA</div>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn btn-ai" id="openAiModalBtn"><span>✦ Criar com IA</span></button>
+          <button type="button" class="btn btn-ghost" id="restoreDraftBtn">Restaurar rascunho</button>
+          <button type="button" class="btn btn-secondary" id="saveDraftBtn">Salvar rascunho</button>
+          <button type="button" class="btn btn-ghost" id="reviewBtn">Revisar agora</button>
+          <button type="button" class="btn btn-primary" id="publishTopBtn">Publicar campanha</button>
+        </div>
+      </div>
+
+      <div class="status-message" id="statusMessage"></div>
+
+      <form id="campaignForm" novalidate>
+        <section class="form-section" id="section-general" data-section="general">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">1. Dados gerais da campanha</h2>
+              <p class="section-copy">Defina o norte da campanha. Essas escolhas influenciam orçamento, destino e como a plataforma distribui seus anúncios.</p>
+            </div>
+            <div class="section-badge">Base da campanha</div>
+          </div>
+
+          <div class="subsection">
+            <h3>O que você quer alcançar com essa campanha?</h3>
+            <p>Escolha o objetivo principal. A ideia é mostrar tudo desde o início, mas com contexto suficiente para uma pessoa leiga se sentir segura.</p>
+            <div class="choice-grid objectives" id="objectiveCards"></div>
+          </div>
+
+          <div class="subsection">
+            <div class="grid cols-2">
+              <div class="field" data-required="campaign.name">
+                <label for="campaignName">Nome da campanha</label>
+                <input id="campaignName" name="campaignName" type="text" data-bind="campaign.name" placeholder="Ex: Conversão plano premium maio">
+                <div class="field-help">Use um nome fácil de identificar no futuro. Vale incluir objetivo, oferta e período.</div>
+              </div>
+
+              <div class="field">
+                <label for="campaignStatus">Status inicial</label>
+                <select id="campaignStatus" data-bind="campaign.status">
+                  <option value="Pausada">Pausada</option>
+                  <option value="Ativa">Ativa</option>
+                </select>
+                <div class="field-help">Você pode deixar pronta e revisar depois, ou já publicar ativa.</div>
+              </div>
+
+              <div class="field">
+                <label for="specialCategory">Categoria especial do anúncio</label>
+                <select id="specialCategory" data-bind="campaign.specialCategory">
+                  <option value="Nenhuma">Nenhuma</option>
+                  <option value="Crédito">Crédito</option>
+                  <option value="Emprego">Emprego</option>
+                  <option value="Moradia">Moradia</option>
+                  <option value="Política / social / eleições">Política / social / eleições</option>
+                </select>
+                <div class="field-help">Essas categorias costumam ter regras extras de segmentação e aprovação.</div>
+              </div>
+
+              <div class="field">
+                <label for="buyingType">Tipo de compra</label>
+                <select id="buyingType" data-bind="campaign.buyingType">
+                  <option value="Leilão">Leilão</option>
+                  <option value="Alcance e frequência">Alcance e frequência</option>
+                  <option value="Reserva">Reserva</option>
+                </select>
+                <div class="field-help">Leilão é o modelo mais comum para performance e testes.</div>
+              </div>
+            </div>
+
+            <div class="grid cols-3" style="margin-top:16px;">
+              <div class="switch-row" data-toggle="campaign.abTest">
+                <div class="switch-copy">
+                  <strong>Ativar teste A/B</strong>
+                  <p>Cria variações para comparar resultados entre públicos, criativos ou ofertas.</p>
+                </div>
+                <div class="switch" id="abTestSwitch"></div>
+              </div>
+
+              <div class="switch-row" data-toggle="campaign.campaignBudgetOptimization">
+                <div class="switch-copy">
+                  <strong>Orçamento no nível da campanha</strong>
+                  <p>Permite distribuir o valor entre conjuntos automaticamente.</p>
+                </div>
+                <div class="switch" id="campaignBudgetSwitch"></div>
+              </div>
+
+              <div class="field">
+                <label for="campaignSpendLimit">Limite de gasto da campanha</label>
+                <input id="campaignSpendLimit" type="number" min="0" step="0.01" data-bind="campaign.spendLimit" placeholder="0,00">
+                <div class="field-help">Opcional. Use para não ultrapassar um teto de investimento ao longo do período.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-identity" data-section="identity">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">2. Conta e identidade</h2>
+              <p class="section-copy">Escolha de onde a campanha vai sair e qual identidade as pessoas verão quando o anúncio aparecer.</p>
+            </div>
+            <div class="section-badge">Conta e perfis</div>
+          </div>
+
+          <div class="subsection">
+            <div class="grid cols-2">
+              <div class="field" data-required="identity.adAccount">
+                <label for="adAccount">Conta de anúncio</label>
+                <select id="adAccount" data-bind="identity.adAccount">
+                  <option value="">Selecione uma conta</option>
+                  <option value="Conta principal - 987654">Conta principal - 987654</option>
+                  <option value="Conta e-commerce - 452031">Conta e-commerce - 452031</option>
+                  <option value="Conta expansão LATAM - 880143">Conta expansão LATAM - 880143</option>
+                </select>
+                <div class="field-help">Define a origem da cobrança, permissões e histórico dessa campanha.</div>
+              </div>
+
+              <div class="field" data-required="identity.facebookPage">
+                <label for="facebookPage">Página do Facebook</label>
+                <select id="facebookPage" data-bind="identity.facebookPage">
+                  <option value="">Selecione uma página</option>
+                  <option value="NovaAds Brasil">NovaAds Brasil</option>
+                  <option value="NovaAds SaaS Growth">NovaAds SaaS Growth</option>
+                  <option value="NovaAds Partners">NovaAds Partners</option>
+                </select>
+                <div class="field-help">A página exibida ajuda a gerar confiança e contexto para o anúncio.</div>
+              </div>
+
+              <div class="field">
+                <label for="instagramAccount">Conta do Instagram</label>
+                <select id="instagramAccount" data-bind="identity.instagramAccount">
+                  <option value="">Selecione uma conta</option>
+                  <option value="@novaads">@novaads</option>
+                  <option value="@novaadsgrowth">@novaadsgrowth</option>
+                  <option value="@novaadsacademy">@novaadsacademy</option>
+                </select>
+                <div class="field-help">Opcional, mas recomendada se você quiser aparecer também no Instagram.</div>
+              </div>
+
+              <div class="field">
+                <label for="displayName">Nome da identidade exibida</label>
+                <input id="displayName" type="text" data-bind="identity.displayName" placeholder="Ex: NovaAds">
+                <div class="field-help">Esse nome pode aparecer no preview do anúncio e no resumo lateral.</div>
+              </div>
+
+              <div class="field">
+                <label for="timeZone">Fuso horário</label>
+                <select id="timeZone" data-bind="identity.timeZone">
+                  <option value="America/Sao_Paulo">America/Sao_Paulo</option>
+                  <option value="America/Mexico_City">America/Mexico_City</option>
+                  <option value="America/New_York">America/New_York</option>
+                  <option value="Europe/Lisbon">Europe/Lisbon</option>
+                </select>
+                <div class="field-help">Usado para agenda de veiculação, relatórios e distribuição por horário.</div>
+              </div>
+
+              <div class="field">
+                <label for="currency">Moeda</label>
+                <select id="currency" data-bind="identity.currency">
+                  <option value="BRL">BRL - Real brasileiro</option>
+                  <option value="USD">USD - Dólar americano</option>
+                  <option value="EUR">EUR - Euro</option>
+                </select>
+                <div class="field-help">Sua estimativa lateral usa esta moeda para orçamento e projeções.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-audience" data-section="audience">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">3. Público e segmentação</h2>
+              <p class="section-copy">Onde estão seus clientes? Combine filtros simples para começar e abra o avançado para refinar com interesses e públicos especiais.</p>
+            </div>
+            <div class="section-badge">Público</div>
+          </div>
+
+          <div class="subsection">
+            <div class="switch-row" data-toggle="audience.advantageAudience">
+              <div class="switch-copy">
+                <strong>Deixar o sistema otimizar o público</strong>
+                <p>Quando ativado, mantemos sua base principal e deixamos a plataforma ampliar a entrega quando encontrar pessoas com maior chance de resultado.</p>
+              </div>
+              <div class="switch" id="advantageAudienceSwitch"></div>
+            </div>
+
+            <div class="grid cols-3" style="margin-top:18px;">
+              <div class="field" data-required="audience.country">
+                <label for="country">País</label>
+                <input id="country" type="text" data-bind="audience.country" placeholder="Ex: Brasil">
+                <div class="field-help">Pode ser um país, uma lista de países ou sua principal região de atuação.</div>
+              </div>
+
+              <div class="field">
+                <label for="region">Estado ou região</label>
+                <input id="region" type="text" data-bind="audience.region" placeholder="Ex: São Paulo">
+                <div class="field-help">Útil quando sua operação atende áreas específicas.</div>
+              </div>
+
+              <div class="field">
+                <label for="city">Cidade</label>
+                <input id="city" type="text" data-bind="audience.city" placeholder="Ex: Campinas">
+                <div class="field-help">Você pode começar amplo e depois refinar com base no desempenho.</div>
+              </div>
+
+              <div class="field">
+                <label for="zipCode">CEP</label>
+                <input id="zipCode" type="text" data-bind="audience.zipCode" placeholder="Ex: 13010-000">
+                <div class="field-help">Opcional para campanhas com atuação hiperlocal.</div>
+              </div>
+
+              <div class="field">
+                <label for="radius">Raio em km</label>
+                <input id="radius" type="number" min="1" step="1" data-bind="audience.radiusKm" placeholder="Ex: 15">
+                <div class="field-help">Use um raio ao redor da cidade ou do CEP para alcançar regiões próximas.</div>
+              </div>
+
+              <div class="field">
+                <label for="presenceType">Tipo de presença na localização</label>
+                <select id="presenceType" data-bind="audience.presenceType">
+                  <option value="Pessoas que moram ou estiveram recentemente aqui">Pessoas que moram ou estiveram recentemente aqui</option>
+                  <option value="Pessoas que moram aqui">Pessoas que moram aqui</option>
+                  <option value="Pessoas visitando esta localização">Pessoas visitando esta localização</option>
+                  <option value="Pessoas viajando para esta localização">Pessoas viajando para esta localização</option>
+                </select>
+                <div class="field-help">Ajuda a escolher entre moradores, visitantes ou pessoas em deslocamento.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subsection">
+            <div class="grid cols-2">
+              <div class="field">
+                <label>Faixa de idade</label>
+                <div class="range-group">
+                  <div class="range-track">
+                    <input id="ageMin" type="range" min="13" max="65" step="1" value="24">
+                    <input id="ageMax" type="range" min="13" max="65" step="1" value="45">
+                  </div>
+                  <div class="range-summary" id="ageSummary">Pessoas entre 24 e 45 anos</div>
+                </div>
+                <div class="field-help">Deixe amplo no começo se você ainda não tem dados históricos suficientes.</div>
+              </div>
+
+              <div class="field">
+                <label>Gênero</label>
+                <div class="grid cols-3" id="genderCards">
+                  <button type="button" class="gender-card" data-value="Todos">
+                    <strong>Todos</strong>
+                    <span>Recomendado para testar sem limitar demais.</span>
+                  </button>
+                  <button type="button" class="gender-card" data-value="Homens">
+                    <strong>Homens</strong>
+                    <span>Direciona apenas para público masculino.</span>
+                  </button>
+                  <button type="button" class="gender-card" data-value="Mulheres">
+                    <strong>Mulheres</strong>
+                    <span>Direciona apenas para público feminino.</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid cols-3" style="margin-top:16px;">
+              <div class="field">
+                <label for="primaryLanguage">Idioma principal</label>
+                <select id="primaryLanguage" data-bind="audience.primaryLanguage">
+                  <option value="Português">Português</option>
+                  <option value="Inglês">Inglês</option>
+                  <option value="Espanhol">Espanhol</option>
+                </select>
+                <div class="field-help">Use o idioma predominante da sua mensagem ou da sua oferta.</div>
+              </div>
+
+              <div class="field">
+                <label for="additionalLanguages">Idiomas adicionais</label>
+                <input id="additionalLanguages" class="tag-input" type="text" data-bind="audience.additionalLanguages" placeholder="Ex: Inglês, Espanhol">
+                <div class="field-help">Separe por vírgula se quiser cobrir grupos bilíngues ou turistas.</div>
+              </div>
+
+              <div class="tip-card">
+                <strong>Leitura rápida da sua segmentação</strong>
+                <p id="audienceQuickRead">Brasil, 24 a 45 anos, todos os gêneros e idioma em português.</p>
+              </div>
+            </div>
+
+            <div class="collapsible" data-collapsible>
+              <button type="button" class="collapsible-toggle">
+                <span>Configurações avançadas</span>
+                <span>Interesses, comportamentos e públicos especiais</span>
+              </button>
+              <div class="collapsible-content">
+                <div class="grid cols-2">
+                  <div class="field">
+                    <label for="interests">Interesses</label>
+                    <textarea id="interests" data-bind="audience.interests" placeholder="Ex: marketing digital, CRM, automação de vendas"></textarea>
+                    <div class="field-help">Liste interesses relevantes, separados por vírgula.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="behaviors">Comportamentos</label>
+                    <textarea id="behaviors" data-bind="audience.behaviors" placeholder="Ex: compradores online, administradores de páginas"></textarea>
+                    <div class="field-help">Use para comportamentos observáveis que ajudam a aproximar o público ideal.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="detailedDemographics">Dados demográficos detalhados</label>
+                    <textarea id="detailedDemographics" data-bind="audience.detailedDemographics" placeholder="Ex: dono de empresa, gerente comercial, estudante de pós-graduação"></textarea>
+                    <div class="field-help">Inclua cargo, escolaridade, situação familiar ou estágio profissional.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="excludeInterests">Excluir interesses</label>
+                    <textarea id="excludeInterests" data-bind="audience.excludeInterests" placeholder="Ex: vagas de emprego, cursos gratuitos, curiosos"></textarea>
+                    <div class="field-help">Ajuda a evitar desperdício com perfis fora do momento de compra.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="savedAudience">Público salvo</label>
+                    <input id="savedAudience" type="text" data-bind="audience.savedAudience" placeholder="Ex: Prospecting SaaS BR">
+                    <div class="field-help">Recupere rapidamente uma segmentação que você já usa com frequência.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="customAudience">Público personalizado</label>
+                    <input id="customAudience" type="text" data-bind="audience.customAudience" placeholder="Ex: Visitantes do site 30 dias">
+                    <div class="field-help">Ideal para remarketing com base em visitas, leads ou clientes.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="lookalikeAudience">Público semelhante</label>
+                    <input id="lookalikeAudience" type="text" data-bind="audience.lookalikeAudience" placeholder="Ex: Semelhante 1% clientes premium">
+                    <div class="field-help">Expande alcance para pessoas parecidas com uma base que já performa bem.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="excludeAudiences">Excluir públicos</label>
+                    <input id="excludeAudiences" type="text" data-bind="audience.excludeAudiences" placeholder="Ex: Clientes atuais, leads fechados">
+                    <div class="field-help">Evita impactar quem já converteu ou quem não faz sentido receber essa comunicação.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-budget" data-section="budget">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">4. Orçamento e lance</h2>
+              <p class="section-copy">Quanto você quer investir? Escolha um formato simples e, se precisar, abra os controles avançados de custo e estratégia.</p>
+            </div>
+            <div class="section-badge">Investimento</div>
+          </div>
+
+          <div class="subsection">
+            <div class="grid cols-2">
+              <div class="field">
+                <label>Tipo de orçamento</label>
+                <div class="inline-toggle" id="budgetTypeToggles">
+                  <button type="button" class="toggle-pill" data-budget-type="Diário">Diário</button>
+                  <button type="button" class="toggle-pill" data-budget-type="Total">Total</button>
+                </div>
+                <div class="field-help">Diário é melhor para ajustes contínuos. Total é útil para campanhas com prazo fechado.</div>
+              </div>
+
+              <div class="field" data-required="budget.amount">
+                <label for="budgetAmount">Valor do orçamento</label>
+                <input id="budgetAmount" type="number" min="1" step="0.01" data-bind="budget.amount" placeholder="Ex: 150">
+                <div class="field-help">Você pode usar os chips rápidos ou digitar manualmente.</div>
+              </div>
+            </div>
+
+            <div class="chip-row" id="budgetChips" style="margin-top:16px;">
+              <button type="button" class="chip" data-budget-chip="20">20</button>
+              <button type="button" class="chip" data-budget-chip="50">50</button>
+              <button type="button" class="chip" data-budget-chip="100">100</button>
+              <button type="button" class="chip" data-budget-chip="200">200</button>
+              <button type="button" class="chip" data-budget-chip="500">500</button>
+            </div>
+
+            <div class="grid cols-3" style="margin-top:16px;">
+              <div class="field">
+                <label for="adSetSpendLimit">Limite de gasto do conjunto</label>
+                <input id="adSetSpendLimit" type="number" min="0" step="0.01" data-bind="budget.adSetSpendLimit" placeholder="Ex: 1200">
+                <div class="field-help">Opcional. Ajuda a segurar um grupo de anúncios específico.</div>
+              </div>
+
+              <div class="field">
+                <label for="bidStrategy">Estratégia de lance</label>
+                <select id="bidStrategy" data-bind="budget.bidStrategy">
+                  <option value="Maior volume">Maior volume</option>
+                  <option value="Meta de custo">Meta de custo</option>
+                  <option value="ROAS mínimo">ROAS mínimo</option>
+                  <option value="Lance manual">Lance manual</option>
+                </select>
+                <div class="field-help">Maior volume costuma ser a opção mais segura para começar.</div>
+              </div>
+
+              <div class="field">
+                <label for="costControl">Controle de custo</label>
+                <input id="costControl" type="number" min="0" step="0.01" data-bind="budget.costControl" placeholder="Ex: 45">
+                <div class="field-help">Defina um custo máximo desejado por resultado, se fizer sentido para sua operação.</div>
+              </div>
+            </div>
+
+            <div class="estimate-box" style="margin-top:16px;">
+              <strong>Estimativa simulada</strong>
+              <p id="budgetEstimateText">Com esse investimento, a campanha pode alcançar entre 0 e 0 pessoas por dia, gerar 0 a 0 cliques e 0 a 0 resultados estimados.</p>
+            </div>
+
+            <div class="collapsible" data-collapsible>
+              <button type="button" class="collapsible-toggle">
+                <span>Configurações avançadas</span>
+                <span>Lance, evento de cobrança e janela de conversão</span>
+              </button>
+              <div class="collapsible-content">
+                <div class="grid cols-3">
+                  <div class="field">
+                    <label for="minimumRoas">ROAS mínimo</label>
+                    <input id="minimumRoas" type="number" min="0" step="0.1" data-bind="budget.minimumRoas" placeholder="Ex: 2.5">
+                  </div>
+
+                  <div class="field">
+                    <label for="costGoal">Meta de custo</label>
+                    <input id="costGoal" type="number" min="0" step="0.01" data-bind="budget.costGoal" placeholder="Ex: 35">
+                  </div>
+
+                  <div class="field">
+                    <label for="manualBid">Lance manual</label>
+                    <input id="manualBid" type="number" min="0" step="0.01" data-bind="budget.manualBid" placeholder="Ex: 8.50">
+                  </div>
+
+                  <div class="field">
+                    <label for="billingEvent">Billing event</label>
+                    <select id="billingEvent" data-bind="budget.billingEvent">
+                      <option value="Impressões">Impressões</option>
+                      <option value="Cliques">Cliques</option>
+                      <option value="ThruPlay">ThruPlay</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="optimizationGoal">Optimization goal</label>
+                    <select id="optimizationGoal" data-bind="budget.optimizationGoal">
+                      <option value="Conversões">Conversões</option>
+                      <option value="Cliques no link">Cliques no link</option>
+                      <option value="Visualizações da página de destino">Visualizações da página de destino</option>
+                      <option value="Mensagens">Mensagens</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="conversionWindow">Janela de conversão</label>
+                    <select id="conversionWindow" data-bind="budget.conversionWindow">
+                      <option value="7 dias após clique">7 dias após clique</option>
+                      <option value="1 dia após clique">1 dia após clique</option>
+                      <option value="7 dias após clique e 1 dia após visualização">7 dias após clique e 1 dia após visualização</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-schedule" data-section="schedule">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">5. Agenda de veiculação</h2>
+              <p class="section-copy">Defina quando a campanha começa, termina e em quais dias ou horários ela deve rodar.</p>
+            </div>
+            <div class="section-badge">Calendário</div>
+          </div>
+
+          <div class="subsection">
+            <div class="grid cols-2">
+              <div class="field" data-required="schedule.startDate">
+                <label for="startDate">Data de início</label>
+                <input id="startDate" type="date" data-bind="schedule.startDate">
+                <div class="field-help">Quando a campanha deve começar a entregar.</div>
+              </div>
+
+              <div class="field" data-required="schedule.startTime">
+                <label for="startTime">Hora de início</label>
+                <input id="startTime" type="time" data-bind="schedule.startTime">
+                <div class="field-help">Use o fuso configurado na seção de identidade.</div>
+              </div>
+
+              <div class="field">
+                <label for="endDate">Data de término</label>
+                <input id="endDate" type="date" data-bind="schedule.endDate">
+                <div class="field-help">Deixe vazio se quiser rodar sem uma data final.</div>
+              </div>
+
+              <div class="field">
+                <label for="endTime">Hora de término</label>
+                <input id="endTime" type="time" data-bind="schedule.endTime">
+                <div class="field-help">Opcional quando a campanha não tem fim programado.</div>
+              </div>
+            </div>
+
+            <div class="grid cols-2" style="margin-top:16px;">
+              <div class="switch-row" data-toggle="schedule.runContinuously">
+                <div class="switch-copy">
+                  <strong>Rodar continuamente</strong>
+                  <p>Quando ativo, a campanha ignora a data final e fica disponível até ser pausada manualmente.</p>
+                </div>
+                <div class="switch" id="runContinuouslySwitch"></div>
+              </div>
+
+              <div class="switch-row" data-toggle="schedule.pauseAtEnd">
+                <div class="switch-copy">
+                  <strong>Pausar automaticamente no fim</strong>
+                  <p>Se houver data final, a campanha será encerrada sem precisar de ação manual.</p>
+                </div>
+                <div class="switch" id="pauseAtEndSwitch"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subsection">
+            <h3>Programação por dias da semana</h3>
+            <p>Selecione os dias em que seus anúncios podem aparecer. Isso ajuda a concentrar investimento nos dias mais úteis.</p>
+            <div class="days-grid" id="dayChips"></div>
+
+            <h3 style="margin-top:22px;">Programação por horários</h3>
+            <p>Use janelas simples para orientar a entrega nos períodos em que sua equipe consegue atender melhor.</p>
+            <div class="time-grid">
+              <div class="time-card">
+                <strong>Manhã</strong>
+                <span>06:00 até 11:59</span>
+              </div>
+              <div class="time-card">
+                <strong>Tarde</strong>
+                <span>12:00 até 17:59</span>
+              </div>
+              <div class="time-card">
+                <strong>Noite</strong>
+                <span>18:00 até 23:00</span>
+              </div>
+            </div>
+
+            <div class="grid cols-3" style="margin-top:16px;">
+              <div class="field">
+                <label for="timeSlotMorning">Janela 1</label>
+                <input id="timeSlotMorning" type="text" data-bind="schedule.timeSlots.0" placeholder="Ex: 08:00-12:00">
+              </div>
+              <div class="field">
+                <label for="timeSlotAfternoon">Janela 2</label>
+                <input id="timeSlotAfternoon" type="text" data-bind="schedule.timeSlots.1" placeholder="Ex: 13:00-18:00">
+              </div>
+              <div class="field">
+                <label for="timeSlotEvening">Janela 3</label>
+                <input id="timeSlotEvening" type="text" data-bind="schedule.timeSlots.2" placeholder="Ex: 19:00-22:30">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-placements" data-section="placements">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">6. Posicionamentos</h2>
+              <p class="section-copy">Como seu anúncio vai aparecer para as pessoas? Você pode deixar automático ou escolher manualmente cada ambiente.</p>
+            </div>
+            <div class="section-badge">Exibição</div>
+          </div>
+
+          <div class="subsection">
+            <div class="inline-toggle" id="placementModeToggles">
+              <button type="button" class="toggle-pill" data-placement-mode="Automáticos">Posicionamentos automáticos</button>
+              <button type="button" class="toggle-pill" data-placement-mode="Manuais">Posicionamentos manuais</button>
+            </div>
+            <p style="margin-top:14px;">Automático é o melhor ponto de partida para performance. O manual dá controle fino para campanhas com estratégia mais específica.</p>
+
+            <div id="manualPlacementsBlock">
+              <div class="placement-grid" id="placementCards"></div>
+            </div>
+
+            <div class="grid cols-2" style="margin-top:16px;">
+              <div class="field">
+                <label>Dispositivos</label>
+                <div class="inline-toggle" id="deviceToggles">
+                  <button type="button" class="toggle-pill" data-device="Todos os dispositivos">Todos os dispositivos</button>
+                  <button type="button" class="toggle-pill" data-device="Apenas mobile">Apenas mobile</button>
+                  <button type="button" class="toggle-pill" data-device="Apenas desktop">Apenas desktop</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Sistemas operacionais</label>
+                <div class="inline-toggle" id="osToggles">
+                  <button type="button" class="toggle-pill" data-os="iOS">iOS</button>
+                  <button type="button" class="toggle-pill" data-os="Android">Android</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-destination" data-section="destination">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">7. Destino do anúncio</h2>
+              <p class="section-copy">Defina para onde a pessoa vai quando tocar no anúncio. Os campos abaixo mudam conforme o tipo de destino escolhido.</p>
+            </div>
+            <div class="section-badge">Destino</div>
+          </div>
+
+          <div class="subsection">
+            <div class="field" data-required="destination.type">
+              <label>Tipo de destino</label>
+              <div class="inline-toggle" id="destinationTypeToggles">
+                <button type="button" class="toggle-pill" data-destination-type="Site">Site</button>
+                <button type="button" class="toggle-pill" data-destination-type="WhatsApp">WhatsApp</button>
+                <button type="button" class="toggle-pill" data-destination-type="Messenger">Messenger</button>
+                <button type="button" class="toggle-pill" data-destination-type="Instagram Direct">Instagram Direct</button>
+                <button type="button" class="toggle-pill" data-destination-type="Formulário">Formulário</button>
+                <button type="button" class="toggle-pill" data-destination-type="App">App</button>
+                <button type="button" class="toggle-pill" data-destination-type="Catálogo">Catálogo</button>
+              </div>
+            </div>
+
+            <div id="destinationSite" class="advanced-box" style="margin-top:16px;">
+              <div class="grid cols-2">
+                <div class="field" data-required="destination.website.finalUrl">
+                  <label for="finalUrl">URL final</label>
+                  <input id="finalUrl" type="url" data-bind="destination.website.finalUrl" placeholder="https://seusite.com/oferta">
+                </div>
+                <div class="field">
+                  <label for="displayUrl">URL de visualização</label>
+                  <input id="displayUrl" type="text" data-bind="destination.website.displayUrl" placeholder="seusite.com/oferta">
+                </div>
+                <div class="field">
+                  <label for="utmBundle">Parâmetros UTM</label>
+                  <input id="utmBundle" type="text" data-bind="destination.website.utmBundle" placeholder="utm_source=meta&utm_medium=paid_social">
+                </div>
+                <div class="field">
+                  <label for="trackingUrl">URL com rastreamento</label>
+                  <input id="trackingUrl" type="url" data-bind="destination.website.trackingUrl" placeholder="https://tracker.seusite.com/redirect">
+                </div>
+              </div>
+            </div>
+
+            <div id="destinationMessage" class="advanced-box hidden" style="margin-top:16px;">
+              <div class="grid cols-2">
+                <div class="field" data-required="destination.messaging.channel">
+                  <label for="channelValue">Número ou canal</label>
+                  <input id="channelValue" type="text" data-bind="destination.messaging.channel" placeholder="Ex: +55 19 99999-0000 ou @perfil">
+                </div>
+                <div class="field">
+                  <label for="starterMessage">Mensagem inicial</label>
+                  <textarea id="starterMessage" data-bind="destination.messaging.initialMessage" placeholder="Olá! Quero saber mais sobre os planos."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div id="destinationForm" class="advanced-box hidden" style="margin-top:16px;">
+              <div class="grid cols-3">
+                <div class="field" data-required="destination.form.name">
+                  <label for="formName">Nome do formulário</label>
+                  <input id="formName" type="text" data-bind="destination.form.name" placeholder="Lead gen SaaS">
+                </div>
+                <div class="field">
+                  <label for="formType">Tipo de formulário</label>
+                  <select id="formType" data-bind="destination.form.type">
+                    <option value="Mais volume">Mais volume</option>
+                    <option value="Maior intenção">Maior intenção</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="privacyPolicy">Política de privacidade</label>
+                  <input id="privacyPolicy" type="url" data-bind="destination.form.privacyPolicy" placeholder="https://seusite.com/privacidade">
+                </div>
+              </div>
+            </div>
+
+            <div id="destinationApp" class="advanced-box hidden" style="margin-top:16px;">
+              <div class="grid cols-3">
+                <div class="field">
+                  <label for="appStore">Loja do app</label>
+                  <select id="appStore" data-bind="destination.app.store">
+                    <option value="App Store">App Store</option>
+                    <option value="Google Play">Google Play</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="deepLink">Deep link</label>
+                  <input id="deepLink" type="text" data-bind="destination.app.deepLink" placeholder="meuapp://oferta/plano-premium">
+                </div>
+                <div class="field">
+                  <label for="appId">ID do app</label>
+                  <input id="appId" type="text" data-bind="destination.app.appId" placeholder="com.novaads.mobile">
+                </div>
+              </div>
+            </div>
+
+            <div id="destinationCatalog" class="advanced-box hidden" style="margin-top:16px;">
+              <div class="grid cols-2">
+                <div class="field">
+                  <label for="catalogName">Nome do catálogo</label>
+                  <input id="catalogName" type="text" data-bind="destination.catalog.name" placeholder="Catálogo principal SaaS">
+                </div>
+                <div class="field">
+                  <label for="catalogSet">Conjunto do catálogo</label>
+                  <input id="catalogSet" type="text" data-bind="destination.catalog.productSet" placeholder="Planos premium / software">
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-creative" data-section="creative">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">8. Criativo do anúncio</h2>
+              <p class="section-copy">Monte o anúncio completo e acompanhe a pré-visualização em tempo real. O preview tenta simular feed e stories de forma amigável.</p>
+            </div>
+            <div class="section-badge">Criativo</div>
+          </div>
+
+          <div class="split">
+            <div class="grid">
+              <div class="subsection">
+                <div class="field">
+                  <label>Tipo de mídia</label>
+                  <div class="inline-toggle" id="creativeTypeToggles">
+                    <button type="button" class="toggle-pill" data-creative-type="Imagem única">Imagem única</button>
+                    <button type="button" class="toggle-pill" data-creative-type="Vídeo">Vídeo</button>
+                    <button type="button" class="toggle-pill" data-creative-type="Carrossel">Carrossel</button>
+                    <button type="button" class="toggle-pill" data-creative-type="Coleção">Coleção</button>
+                    <button type="button" class="toggle-pill" data-creative-type="Catálogo">Catálogo</button>
+                  </div>
+                </div>
+
+                <div class="grid cols-2" style="margin-top:16px;">
+                  <div class="field" data-required="creative.primaryText">
+                    <label for="primaryText">Texto principal</label>
+                    <textarea id="primaryText" data-bind="creative.primaryText" placeholder="Apresente a oferta, destaque o benefício e convide a pessoa para o próximo passo."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="secondaryCaption">Legenda secundária</label>
+                    <textarea id="secondaryCaption" data-bind="creative.secondaryCaption" placeholder="Uma frase de apoio para reforçar contexto ou urgência."></textarea>
+                  </div>
+                  <div class="field" data-required="creative.headline">
+                    <label for="headline">Headline</label>
+                    <input id="headline" type="text" data-bind="creative.headline" placeholder="Ex: Teste o plano premium por 14 dias">
+                  </div>
+                  <div class="field">
+                    <label for="description">Descrição</label>
+                    <input id="description" type="text" data-bind="creative.description" placeholder="Ex: Sem cartão, setup rápido e suporte em português">
+                  </div>
+                  <div class="field">
+                    <label for="creativeLink">Link</label>
+                    <input id="creativeLink" type="url" data-bind="creative.link" placeholder="https://seusite.com/landing">
+                  </div>
+                  <div class="field">
+                    <label for="displayPageName">Nome da página exibida</label>
+                    <input id="displayPageName" type="text" data-bind="creative.pageDisplayName" placeholder="Ex: NovaAds">
+                  </div>
+                  <div class="field">
+                    <label for="cta">CTA</label>
+                    <select id="cta" data-bind="creative.cta">
+                      <option value="Saiba mais">Saiba mais</option>
+                      <option value="Enviar mensagem">Enviar mensagem</option>
+                      <option value="Cadastre-se">Cadastre-se</option>
+                      <option value="Comprar agora">Comprar agora</option>
+                      <option value="Baixar">Baixar</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="creativePlatform">Estilo do preview</label>
+                    <select id="creativePlatform" data-bind="creative.previewPlatform">
+                      <option value="Instagram">Instagram</option>
+                      <option value="Facebook">Facebook</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="subsection">
+                <div class="grid cols-2">
+                  <div class="field">
+                    <label for="imageUrl">URL da imagem</label>
+                    <input id="imageUrl" type="url" data-bind="creative.imageUrl" placeholder="https://images.exemplo.com/anuncio.jpg">
+                  </div>
+
+                  <div class="field">
+                    <label for="videoUrl">URL do vídeo</label>
+                    <input id="videoUrl" type="url" data-bind="creative.videoUrl" placeholder="https://videos.exemplo.com/anuncio.mp4">
+                  </div>
+
+                  <div class="field">
+                    <label for="videoThumb">Thumb do vídeo</label>
+                    <input id="videoThumb" type="url" data-bind="creative.videoThumb" placeholder="https://images.exemplo.com/thumb.jpg">
+                  </div>
+
+                  <div class="field">
+                    <label>Upload fake de imagem</label>
+                    <div class="fake-upload">
+                      <strong>Área de upload ilustrativa</strong>
+                      Arraste arquivos aqui em uma versão real do produto. Neste protótipo, você pode testar o preview colando uma URL no campo acima.
+                    </div>
+                  </div>
+                </div>
+
+                <div id="carouselEditor" class="collapsible open" style="margin-top:18px;">
+                  <button type="button" class="collapsible-toggle">
+                    <span>Cards do carrossel</span>
+                    <span>Esses campos aparecem no preview quando o tipo for carrossel</span>
+                  </button>
+                  <div class="collapsible-content" style="display:block;">
+                    <div class="grid cols-3">
+                      <div class="field">
+                        <label for="carousel1Title">Card 1</label>
+                        <input id="carousel1Title" type="text" data-bind="creative.carousel.0.title" placeholder="Título do card 1">
+                        <input style="margin-top:8px;" type="text" data-bind="creative.carousel.0.description" placeholder="Descrição do card 1">
+                        <input style="margin-top:8px;" type="url" data-bind="creative.carousel.0.image" placeholder="URL da imagem do card 1">
+                        <input style="margin-top:8px;" type="url" data-bind="creative.carousel.0.link" placeholder="Link do card 1">
+                      </div>
+
+                      <div class="field">
+                        <label for="carousel2Title">Card 2</label>
+                        <input id="carousel2Title" type="text" data-bind="creative.carousel.1.title" placeholder="Título do card 2">
+                        <input style="margin-top:8px;" type="text" data-bind="creative.carousel.1.description" placeholder="Descrição do card 2">
+                        <input style="margin-top:8px;" type="url" data-bind="creative.carousel.1.image" placeholder="URL da imagem do card 2">
+                        <input style="margin-top:8px;" type="url" data-bind="creative.carousel.1.link" placeholder="Link do card 2">
+                      </div>
+
+                      <div class="field">
+                        <label for="carousel3Title">Card 3</label>
+                        <input id="carousel3Title" type="text" data-bind="creative.carousel.2.title" placeholder="Título do card 3">
+                        <input style="margin-top:8px;" type="text" data-bind="creative.carousel.2.description" placeholder="Descrição do card 3">
+                        <input style="margin-top:8px;" type="url" data-bind="creative.carousel.2.image" placeholder="URL da imagem do card 3">
+                        <input style="margin-top:8px;" type="url" data-bind="creative.carousel.2.link" placeholder="Link do card 3">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="subsection">
+                <div class="preview-tabs">
+                  <button type="button" class="preview-tab active" data-preview-mode="feed">Preview no feed</button>
+                  <button type="button" class="preview-tab" data-preview-mode="story">Preview em stories/reels</button>
+                </div>
+
+                <div class="preview-card" style="margin-top:16px;">
+                  <div class="preview-device">
+                    <span id="previewPlatformLabel">Instagram Feed</span>
+                    <span>Ao vivo</span>
+                  </div>
+
+                  <div class="feed-preview" id="feedPreview">
+                    <div class="preview-header">
+                      <div class="preview-avatar" id="feedAvatar">NA</div>
+                      <div>
+                        <div class="preview-name" id="feedName">NovaAds</div>
+                        <div class="preview-meta" id="feedMeta">Patrocinado</div>
+                      </div>
+                    </div>
+                    <p class="preview-text" id="feedText">Seu texto principal vai aparecer aqui conforme você digita.</p>
+                    <div class="preview-media" id="feedMedia">Adicione uma imagem ou vídeo para visualizar o criativo.</div>
+                    <span class="preview-link" id="feedLink">seusite.com</span>
+                    <h3 class="preview-headline" id="feedHeadline">Sua headline</h3>
+                    <p class="preview-description" id="feedDescription">Sua descrição de apoio aparecerá aqui.</p>
+                    <button type="button" class="preview-cta" id="feedCta">Saiba mais</button>
+                  </div>
+
+                  <div class="story-preview hidden" id="storyPreview">
+                    <div class="preview-header">
+                      <div class="preview-avatar" id="storyAvatar">NA</div>
+                      <div>
+                        <div class="preview-name" id="storyName">NovaAds</div>
+                        <div class="preview-meta">Story patrocinado</div>
+                      </div>
+                    </div>
+                    <p class="preview-text" id="storyText">Sua mensagem aparece em destaque no formato vertical.</p>
+                    <h3 class="preview-headline" id="storyHeadline">Sua headline</h3>
+                    <p class="preview-description" id="storyDescription">Apoie a oferta com uma frase curta e clara.</p>
+                    <button type="button" class="preview-cta" id="storyCta">Saiba mais</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tip-card">
+                <strong>Dica de UX para usuários leigos</strong>
+                <p>Textos mais curtos, com promessa clara e próximo passo explícito, costumam facilitar a compreensão. O preview existe para reduzir a insegurança antes da publicação.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-tracking" data-section="tracking">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">9. Rastreamento e conversão</h2>
+              <p class="section-copy">Explique o básico para quem está começando, mas mantenha o nível técnico disponível para quem quer controlar medição e atribuição.</p>
+            </div>
+            <div class="section-badge">Medição</div>
+          </div>
+
+          <div class="subsection">
+            <div class="tip-card" style="margin-bottom:16px;">
+              <strong>Isso serve para medir o que aconteceu depois do clique</strong>
+              <p>Se você usa pixel, API de conversões ou UTMs, esta é a parte que ajuda a entender vendas, leads e mensagens geradas pela campanha.</p>
+            </div>
+
+            <div class="grid cols-3">
+              <div class="field">
+                <label for="pixel">Pixel</label>
+                <input id="pixel" type="text" data-bind="tracking.pixel" placeholder="Ex: Pixel principal do site">
+              </div>
+              <div class="field">
+                <label for="conversionEvent">Evento de conversão</label>
+                <select id="conversionEvent" data-bind="tracking.conversionEvent">
+                  <option value="Purchase">Purchase</option>
+                  <option value="Lead">Lead</option>
+                  <option value="CompleteRegistration">CompleteRegistration</option>
+                  <option value="Contact">Contact</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="customConversion">Conversão customizada</label>
+                <input id="customConversion" type="text" data-bind="tracking.customConversion" placeholder="Ex: Trial start premium">
+              </div>
+
+              <div class="field">
+                <label for="conversionApi">API de conversões</label>
+                <select id="conversionApi" data-bind="tracking.conversionApi">
+                  <option value="Ativada">Ativada</option>
+                  <option value="Desativada">Desativada</option>
+                  <option value="Planejada">Planejada</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="attributionWindow">Janela de atribuição</label>
+                <select id="attributionWindow" data-bind="tracking.attributionWindow">
+                  <option value="7d clique / 1d view">7d clique / 1d view</option>
+                  <option value="1d clique">1d clique</option>
+                  <option value="7d clique">7d clique</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="domain">Domínio</label>
+                <input id="domain" type="text" data-bind="tracking.domain" placeholder="Ex: app.novaads.com">
+              </div>
+            </div>
+
+            <div class="collapsible" data-collapsible>
+              <button type="button" class="collapsible-toggle">
+                <span>Configurações avançadas</span>
+                <span>UTMs, metas opcionais e detalhes técnicos</span>
+              </button>
+              <div class="collapsible-content">
+                <div class="grid cols-3">
+                  <div class="field">
+                    <label for="utmSource">utm_source</label>
+                    <input id="utmSource" type="text" data-bind="tracking.utm.source" placeholder="meta">
+                  </div>
+                  <div class="field">
+                    <label for="utmMedium">utm_medium</label>
+                    <input id="utmMedium" type="text" data-bind="tracking.utm.medium" placeholder="paid_social">
+                  </div>
+                  <div class="field">
+                    <label for="utmCampaign">utm_campaign</label>
+                    <input id="utmCampaign" type="text" data-bind="tracking.utm.campaign" placeholder="trial_premium_maio">
+                  </div>
+                  <div class="field">
+                    <label for="utmContent">utm_content</label>
+                    <input id="utmContent" type="text" data-bind="tracking.utm.content" placeholder="video_01">
+                  </div>
+                  <div class="field">
+                    <label for="utmTerm">utm_term</label>
+                    <input id="utmTerm" type="text" data-bind="tracking.utm.term" placeholder="crm_automacao">
+                  </div>
+                  <div class="field">
+                    <label for="targetCpa">CPA alvo</label>
+                    <input id="targetCpa" type="number" min="0" step="0.01" data-bind="tracking.goals.targetCpa" placeholder="Ex: 45">
+                  </div>
+                  <div class="field">
+                    <label for="targetRoas">ROAS alvo</label>
+                    <input id="targetRoas" type="number" min="0" step="0.1" data-bind="tracking.goals.targetRoas" placeholder="Ex: 3.0">
+                  </div>
+                  <div class="field">
+                    <label for="leadGoal">Meta de leads</label>
+                    <input id="leadGoal" type="number" min="0" step="1" data-bind="tracking.goals.leadGoal" placeholder="Ex: 120">
+                  </div>
+                  <div class="field">
+                    <label for="messageGoal">Meta de mensagens</label>
+                    <input id="messageGoal" type="number" min="0" step="1" data-bind="tracking.goals.messageGoal" placeholder="Ex: 60">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" id="section-review" data-section="review">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">10. Revisão final</h2>
+              <p class="section-copy">Revise tudo antes de publicar. Aqui ficam os checks de validação, os alertas e o JSON completo da campanha.</p>
+            </div>
+            <div class="section-badge">Checklist final</div>
+          </div>
+
+          <div class="subsection">
+            <div class="validation-list" id="validationChips"></div>
+            <div class="review-grid" id="reviewGrid"></div>
+          </div>
+
+          <div class="subsection">
+            <h3>JSON gerado da campanha</h3>
+            <p>Este payload representa os dados completos preenchidos na tela e serve como base para integração com backend.</p>
+            <pre class="json-box" id="finalJson"></pre>
+          </div>
+
+          <div class="action-group">
+            <button type="button" class="btn btn-secondary" id="saveDraftBottomBtn">Salvar rascunho</button>
+            <button type="button" class="btn btn-ghost" id="reviewOnlyBtn">Atualizar revisão</button>
+            <button type="button" class="btn btn-primary" id="publishBottomBtn">Publicar campanha</button>
+          </div>
+        </section>
+      </form>
+    </main>
+
+  </div>
+
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <h3>Campanha pronta para seguir</h3>
+      <p>
+        A publicação simulada foi concluída com sucesso. Abaixo está o JSON final gerado a partir dos dados preenchidos nesta tela.
+      </p>
+      <pre class="json-box" id="publishedJson"></pre>
+      <div class="success-actions">
+        <button type="button" class="btn btn-secondary" id="closeSuccessBtn">Continuar editando</button>
+        <button type="button" class="btn btn-ghost" id="resetFormBtn">Criar nova campanha</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-overlay" id="aiOverlay">
+    <div class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+      <div class="ai-modal-top">
+        <div>
+          <h3 id="aiModalTitle">Criar campanha com IA</h3>
+          <p>Descreva o que você quer anunciar e vamos preencher a campanha automaticamente para você.</p>
+        </div>
+        <button type="button" class="ai-modal-close" id="closeAiModalBtn" aria-label="Fechar modal">×</button>
+      </div>
+      <textarea id="aiPromptInput" placeholder="Ex: Quero vender tênis femininos no Brasil com R$50 por dia e levar pessoas para o WhatsApp"></textarea>
+      <div class="ai-modal-actions">
+        <div class="ai-modal-tip"></div>
+        <div class="action-group">
+          <button type="button" class="btn btn-ghost" id="cancelAiModalBtn">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="generateAiCampaignBtn">Gerar campanha</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const storageKey = "novaads-campaign-draft-v1";
+
+    const objectiveOptions = [
+      { value: "Mais vendas", icon: "01", description: "Ideal para campanhas focadas em conversão, checkout e retorno financeiro." },
+      { value: "Mais mensagens", icon: "02", description: "Leva pessoas para conversar no WhatsApp, Messenger ou Direct." },
+      { value: "Mais visitas no site", icon: "03", description: "Gera tráfego para páginas de produto, artigo, demo ou landing page." },
+      { value: "Gerar leads", icon: "04", description: "Captura contatos com formulários ou páginas focadas em conversão." },
+      { value: "Alcance", icon: "05", description: "Mostra sua mensagem para o maior número possível de pessoas." },
+      { value: "Engajamento", icon: "06", description: "Busca curtidas, comentários, compartilhamentos ou visualizações." },
+      { value: "Promoção de app", icon: "07", description: "Direciona para instalação ou reengajamento dentro do aplicativo." }
+    ];
+
+    const sections = [
+      { id: "general", label: "Dados gerais", caption: "Objetivo, status e regras básicas" },
+      { id: "identity", label: "Conta e identidade", caption: "Conta, páginas e moeda" },
+      { id: "audience", label: "Público", caption: "Localização, idade e interesses" },
+      { id: "budget", label: "Orçamento e lance", caption: "Investimento, custo e estratégia" },
+      { id: "schedule", label: "Agenda", caption: "Datas, horários e dias da semana" },
+      { id: "placements", label: "Posicionamentos", caption: "Onde o anúncio vai aparecer" },
+      { id: "destination", label: "Destino", caption: "Site, mensagens, formulário ou app" },
+      { id: "creative", label: "Criativo", caption: "Texto, mídia, CTA e preview" },
+      { id: "tracking", label: "Rastreamento", caption: "Pixel, eventos e UTMs" },
+      { id: "review", label: "Revisão final", caption: "Checklist, alertas e JSON" }
+    ];
+
+    const placementOptions = [
+      { value: "Facebook Feed", copy: "Formato principal para navegação no feed." },
+      { value: "Facebook Stories", copy: "Vertical e mais imersivo." },
+      { value: "Facebook Reels", copy: "Foco em vídeo curto." },
+      { value: "Facebook Video Feed", copy: "Entrega em ambiente de vídeo." },
+      { value: "Instagram Feed", copy: "Boa vitrine para imagem e carrossel." },
+      { value: "Instagram Stories", copy: "Formato rápido e direto." },
+      { value: "Instagram Reels", copy: "Descoberta em vídeo curto." },
+      { value: "Instagram Explore", copy: "Atinge pessoas em busca de novos perfis e temas." },
+      { value: "Messenger Inbox", copy: "Impacta quem usa o Messenger como canal recorrente." },
+      { value: "Audience Network", copy: "Expande alcance fora dos apps principais." }
+    ];
+
+    const weekDays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+
+    const defaultState = {
+      campaign: {
+        name: "Campanha de conversão abril",
+        objective: "Mais vendas",
+        status: "Pausada",
+        specialCategory: "Nenhuma",
+        buyingType: "Leilão",
+        abTest: false,
+        campaignBudgetOptimization: true,
+        spendLimit: ""
+      },
+      identity: {
+        adAccount: "",
+        facebookPage: "",
+        instagramAccount: "",
+        displayName: "NovaAds",
+        timeZone: "America/Sao_Paulo",
+        currency: "BRL"
+      },
+      audience: {
+        country: "Brasil",
+        region: "",
+        city: "",
+        zipCode: "",
+        radiusKm: "20",
+        presenceType: "Pessoas que moram ou estiveram recentemente aqui",
+        ageMin: 24,
+        ageMax: 45,
+        gender: "Todos",
+        primaryLanguage: "Português",
+        additionalLanguages: "",
+        interests: "marketing digital, software de vendas, CRM",
+        behaviors: "",
+        detailedDemographics: "",
+        excludeInterests: "",
+        savedAudience: "",
+        customAudience: "",
+        lookalikeAudience: "",
+        excludeAudiences: "",
+        advantageAudience: true
+      },
+      budget: {
+        type: "Diário",
+        amount: "150",
+        adSetSpendLimit: "",
+        bidStrategy: "Maior volume",
+        costControl: "",
+        minimumRoas: "",
+        costGoal: "",
+        manualBid: "",
+        billingEvent: "Impressões",
+        optimizationGoal: "Conversões",
+        conversionWindow: "7 dias após clique"
+      },
+      schedule: {
+        startDate: "",
+        startTime: "08:00",
+        endDate: "",
+        endTime: "",
+        runContinuously: true,
+        days: ["Seg", "Ter", "Qua", "Qui", "Sex"],
+        timeSlots: ["08:00-12:00", "13:00-18:00", ""],
+        pauseAtEnd: true
+      },
+      placements: {
+        mode: "Automáticos",
+        selected: ["Instagram Feed", "Instagram Stories", "Facebook Feed", "Facebook Stories"],
+        device: "Todos os dispositivos",
+        os: ["iOS", "Android"]
+      },
+      destination: {
+        type: "Site",
+        website: {
+          finalUrl: "https://www.novaads.com/teste-gratis",
+          displayUrl: "novaads.com/teste-gratis",
+          utmBundle: "utm_source=meta&utm_medium=paid_social&utm_campaign=trial_premium",
+          trackingUrl: ""
+        },
+        messaging: {
+          channel: "",
+          initialMessage: "Olá! Quero saber mais sobre a solução."
+        },
+        form: {
+          name: "",
+          type: "Mais volume",
+          privacyPolicy: ""
+        },
+        app: {
+          store: "App Store",
+          deepLink: "",
+          appId: ""
+        },
+        catalog: {
+          name: "",
+          productSet: ""
+        }
+      },
+      creative: {
+        type: "Imagem única",
+        primaryText: "Ganhe previsibilidade nas suas campanhas com um fluxo mais simples, claro e guiado. Teste a NovaAds por 14 dias e descubra onde investir com confiança.",
+        headline: "Teste o plano premium por 14 dias",
+        description: "Sem cartão, setup rápido e suporte em português",
+        cta: "Saiba mais",
+        link: "https://www.novaads.com/teste-gratis",
+        secondaryCaption: "Comece com clareza e ajuste com dados.",
+        pageDisplayName: "NovaAds",
+        previewPlatform: "Instagram",
+        imageUrl: "",
+        videoUrl: "",
+        videoThumb: "",
+        carousel: [
+          { title: "Planeje melhor", description: "Veja tudo antes de publicar", image: "", link: "https://www.novaads.com/planner" },
+          { title: "Segmente com segurança", description: "Público claro e editável", image: "", link: "https://www.novaads.com/segmentacao" },
+          { title: "Publique com confiança", description: "Preview e resumo em tempo real", image: "", link: "https://www.novaads.com/revisao" }
+        ]
+      },
+      tracking: {
+        pixel: "Pixel principal do site",
+        conversionEvent: "Purchase",
+        customConversion: "",
+        conversionApi: "Ativada",
+        attributionWindow: "7d clique / 1d view",
+        domain: "www.novaads.com",
+        utm: {
+          source: "meta",
+          medium: "paid_social",
+          campaign: "trial_premium",
+          content: "image_static_01",
+          term: "software_anuncios"
+        },
+        goals: {
+          targetCpa: "",
+          targetRoas: "",
+          leadGoal: "",
+          messageGoal: ""
+        }
+      },
+      ui: {
+        aiGenerated: false,
+        lastAiPrompt: ""
+      }
+    };
+
+    let state = structuredClone(defaultState);
+    let previewMode = "feed";
+    let statusTimer = null;
+
+    const sectionNav = document.getElementById("sectionNav");
+    const form = document.getElementById("campaignForm");
+    const statusMessage = document.getElementById("statusMessage");
+    const finalJson = document.getElementById("finalJson");
+    const publishedJson = document.getElementById("publishedJson");
+    const successOverlay = document.getElementById("successOverlay");
+    const aiOverlay = document.getElementById("aiOverlay");
+    const aiPromptInput = document.getElementById("aiPromptInput");
+    const aiHelperBadge = document.getElementById("aiHelperBadge");
+
+    function getNestedValue(path) {
+      return path.split(".").reduce((acc, part) => {
+        if (acc === undefined || acc === null) return "";
+        return acc[part];
+      }, state);
+    }
+
+    function setNestedValue(path, value) {
+      const parts = path.split(".");
+      let cursor = state;
+      for (let i = 0; i < parts.length - 1; i += 1) {
+        cursor = cursor[parts[i]];
+      }
+      cursor[parts[parts.length - 1]] = value;
+    }
+
+    function normalizeText(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    }
+
+    function titleCase(value) {
+      return String(value || "")
+        .split(" ")
+        .filter(Boolean)
+        .map((chunk) => chunk[0].toUpperCase() + chunk.slice(1))
+        .join(" ");
+    }
+
+    function openAiModal() {
+      aiOverlay.classList.add("show");
+      setTimeout(() => aiPromptInput.focus(), 30);
+    }
+
+    function closeAiModal() {
+      aiOverlay.classList.remove("show");
+    }
+
+    function parseBudgetFromPrompt(prompt) {
+      const normalized = normalizeText(prompt);
+      const currencyMatch = prompt.match(/r\$\s*(\d+(?:[.,]\d+)?)/i);
+      if (currencyMatch) return currencyMatch[1].replace(",", ".");
+
+      const reaisMatch = normalized.match(/(\d+(?:[.,]\d+)?)\s*reais/);
+      if (reaisMatch) return reaisMatch[1].replace(",", ".");
+
+      const dailyMatch = normalized.match(/(\d+(?:[.,]\d+)?)\s*(?:por dia|\/dia|ao dia)/);
+      if (dailyMatch) return dailyMatch[1].replace(",", ".");
+
+      return "20";
+    }
+
+    function parseAgeRangeFromPrompt(prompt) {
+      const normalized = normalizeText(prompt);
+      const match = normalized.match(/(\d{2})\s*(?:a|ate|-)\s*(\d{2})/);
+      if (!match) {
+        return { ageMin: 18, ageMax: 45, inferred: true };
+      }
+
+      const ageMin = Math.max(13, Number(match[1]));
+      const ageMax = Math.min(65, Number(match[2]));
+      return {
+        ageMin: Math.min(ageMin, ageMax),
+        ageMax: Math.max(ageMin, ageMax),
+        inferred: false
+      };
+    }
+
+    function detectNiche(prompt) {
+      const normalized = normalizeText(prompt);
+
+      if (/(roupa|roupas|moda|vestido|blusa|saia)/.test(normalized) && /(mulher|mulheres|feminino)/.test(normalized)) {
+        return {
+          label: "roupas femininas",
+          pageName: "Boutique Bella",
+          interests: ["Moda feminina", "Roupas femininas", "Compras online", "Acessórios femininos"],
+          primaryText: "Conheça nossa nova coleção feminina com ofertas especiais e peças pensadas para combinar estilo, conforto e praticidade no dia a dia.",
+          headline: "Nova coleção feminina",
+          description: "Ofertas especiais por tempo limitado",
+          imageUrl: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80"
+        };
+      }
+
+      if (/(tenis|sneaker|calcado|calcados)/.test(normalized)) {
+        return {
+          label: normalized.includes("femin") ? "tênis femininos" : normalized.includes("mascul") ? "tênis masculinos" : "tênis",
+          pageName: "Urban Steps",
+          interests: ["Tênis", "Moda casual", "Calçados", "Compras online"],
+          primaryText: "Os melhores tênis com conforto e estilo para o seu dia. Descubra modelos versáteis, modernos e prontos para acompanhar sua rotina.",
+          headline: "Conforto para todo dia",
+          description: "Modelos com estilo e entrega rápida",
+          imageUrl: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=80"
+        };
+      }
+
+      if (/(curso|cursos|aula|aulas|treinamento)/.test(normalized)) {
+        return {
+          label: "curso online",
+          pageName: "Academia Pro",
+          interests: ["Educação online", "Cursos online", "Desenvolvimento profissional", "Treinamentos"],
+          primaryText: "Aprenda com método prático e comece hoje mesmo. Tenha acesso a aulas objetivas, suporte e conteúdo pensado para acelerar seus resultados.",
+          headline: "Aprenda no seu ritmo",
+          description: "Conteúdo prático para começar hoje",
+          imageUrl: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80"
+        };
+      }
+
+      if (/(imovel|imoveis|casa|apartamento|moradia)/.test(normalized)) {
+        return {
+          label: "imóveis",
+          pageName: "Prime Imóveis",
+          interests: ["Imóveis", "Apartamentos", "Casa própria", "Mercado imobiliário"],
+          primaryText: "Encontre oportunidades em imóveis com condições especiais e atendimento consultivo para ajudar você a dar o próximo passo com segurança.",
+          headline: "Oportunidades em imóveis",
+          description: "Condições especiais e atendimento rápido",
+          imageUrl: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80"
+        };
+      }
+
+      return {
+        label: "produto",
+        pageName: "NovaAds Store",
+        interests: ["Compras online", "Ofertas especiais", "E-commerce", "Marcas e produtos"],
+        primaryText: "Descubra uma oferta especial com condições exclusivas por tempo limitado. Aproveite para conhecer a solução e avançar para o próximo passo agora mesmo.",
+        headline: "Oferta especial",
+        description: "Condições exclusivas por tempo limitado",
+        imageUrl: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80"
+      };
+    }
+
+    function parseAICampaignPrompt(prompt) {
+      const normalized = normalizeText(prompt);
+      const assumptions = [];
+      const missingFields = [];
+
+      let objective = "Mais vendas";
+      if (/(mensagem|mensagens|whatsapp|direct)/.test(normalized)) {
+        objective = "Mais mensagens";
+      } else if (/(lead|leads|cadastro|formulario)/.test(normalized)) {
+        objective = "Gerar leads";
+      } else if (/(visitas|site|trafego)/.test(normalized)) {
+        objective = "Mais visitas no site";
+      } else if (/(vender|vendas|comprar|loja|produto)/.test(normalized)) {
+        objective = "Mais vendas";
+      } else {
+        assumptions.push("Objetivo padrão definido como Mais vendas.");
+        missingFields.push("objetivo");
+      }
+
+      let gender = "Todos";
+      if (/(mulher|mulheres|feminino)/.test(normalized)) {
+        gender = "Mulheres";
+      } else if (/(homem|homens|masculino)/.test(normalized)) {
+        gender = "Homens";
+      } else {
+        assumptions.push("Gênero mantido como Todos.");
+        missingFields.push("gênero");
+      }
+
+      const location = {
+        country: "Brasil",
+        region: "",
+        city: ""
+      };
+
+      if (/sao paulo/.test(normalized)) {
+        location.country = "Brasil";
+        location.region = "São Paulo";
+        location.city = "São Paulo";
+      } else if (/rio de janeiro/.test(normalized)) {
+        location.country = "Brasil";
+        location.region = "Rio de Janeiro";
+        location.city = "Rio de Janeiro";
+      } else if (/brasil/.test(normalized)) {
+        location.country = "Brasil";
+      } else {
+        assumptions.push("Localização padrão definida como Brasil.");
+        missingFields.push("localização");
+      }
+
+      const ageRange = parseAgeRangeFromPrompt(prompt);
+      if (ageRange.inferred) {
+        assumptions.push("Faixa etária padrão definida entre 18 e 45 anos.");
+        missingFields.push("idade");
+      }
+
+      const budgetAmount = parseBudgetFromPrompt(prompt);
+      if (budgetAmount === "20" && !/(r\$|\breais\b|por dia|\/dia|ao dia|\d+)/i.test(prompt)) {
+        assumptions.push("Orçamento diário padrão definido em 20.");
+        missingFields.push("orçamento");
+      }
+
+      let destinationType = "Site";
+      let cta = "Saiba mais";
+      if (/whatsapp/.test(normalized)) {
+        destinationType = "WhatsApp";
+        cta = "Enviar mensagem";
+      } else if (/site/.test(normalized)) {
+        destinationType = "Site";
+        cta = "Saiba mais";
+      } else if (/comprar|compre/.test(normalized)) {
+        destinationType = "Site";
+        cta = "Comprar agora";
+      } else {
+        assumptions.push("Destino padrão definido como Site com URL fake.");
+        missingFields.push("destino");
+      }
+
+      const niche = detectNiche(prompt);
+      const campaignLabel = titleCase(niche.label);
+      const objectiveSuffix = objective.replace("Mais ", "").replace("Gerar ", "");
+      const creativeLink = destinationType === "WhatsApp" ? "https://wa.me/5511999998888" : "https://www.novaads-demo.com/oferta";
+
+      if (!/(roupa|roupas|moda|tenis|sneaker|curso|cursos|imovel|imoveis|produto|servico|serviço)/.test(normalized)) {
+        assumptions.push("Nicho não identificado com precisão; criativo genérico foi usado.");
+        missingFields.push("nicho");
+      }
+
+      return {
+        campaign: {
+          name: `${campaignLabel} • ${objectiveSuffix} • ${location.country}`,
+          objective,
+          status: "Pausada",
+          specialCategory: niche.label === "imóveis" ? "Moradia" : "Nenhuma",
+          buyingType: "Leilão",
+          abTest: false,
+          campaignBudgetOptimization: true,
+          spendLimit: ""
+        },
+        identity: {
+          adAccount: "Conta principal - 987654",
+          facebookPage: niche.pageName,
+          instagramAccount: "@novaads",
+          displayName: niche.pageName,
+          timeZone: "America/Sao_Paulo",
+          currency: "BRL"
+        },
+        audience: {
+          country: location.country,
+          region: location.region,
+          city: location.city,
+          zipCode: "",
+          radiusKm: "20",
+          presenceType: "Pessoas que moram ou estiveram recentemente aqui",
+          ageMin: ageRange.ageMin,
+          ageMax: ageRange.ageMax,
+          gender,
+          primaryLanguage: "Português",
+          additionalLanguages: "",
+          interests: niche.interests.join(", "),
+          behaviors: "Compradores online, usuários ativos em redes sociais",
+          detailedDemographics: "",
+          excludeInterests: "",
+          savedAudience: "",
+          customAudience: "",
+          lookalikeAudience: "",
+          excludeAudiences: "",
+          advantageAudience: true
+        },
+        budget: {
+          type: "Diário",
+          amount: budgetAmount,
+          adSetSpendLimit: "",
+          bidStrategy: "Maior volume",
+          costControl: "",
+          minimumRoas: "",
+          costGoal: "",
+          manualBid: "",
+          billingEvent: "Impressões",
+          optimizationGoal: objective === "Mais mensagens" ? "Mensagens" : objective === "Mais visitas no site" ? "Cliques no link" : objective === "Gerar leads" ? "Conversões" : "Conversões",
+          conversionWindow: "7 dias após clique"
+        },
+        destination: {
+          type: destinationType,
+          website: {
+            finalUrl: destinationType === "Site" ? creativeLink : "https://www.novaads-demo.com/oferta",
+            displayUrl: "novaads-demo.com/oferta",
+            utmBundle: "utm_source=meta&utm_medium=paid_social&utm_campaign=ai_generated_campaign",
+            trackingUrl: ""
+          },
+          messaging: {
+            channel: destinationType === "WhatsApp" ? "+55 11 99999-8888" : "",
+            initialMessage: "Olá! Quero saber mais sobre a oferta que vi no anúncio."
+          },
+          form: {
+            name: objective === "Gerar leads" ? "Lead gen IA" : "",
+            type: "Mais volume",
+            privacyPolicy: "https://www.novaads-demo.com/privacidade"
+          },
+          app: {
+            store: "App Store",
+            deepLink: "",
+            appId: ""
+          },
+          catalog: {
+            name: "",
+            productSet: ""
+          }
+        },
+        creative: {
+          type: "Imagem única",
+          primaryText: niche.primaryText,
+          headline: /comprar|vender|vendas|produto|roupa|tenis/.test(normalized) ? "Compre agora" : niche.headline,
+          description: niche.description,
+          cta,
+          link: creativeLink,
+          secondaryCaption: "Campanha gerada automaticamente com sugestões iniciais para acelerar seu setup.",
+          pageDisplayName: niche.pageName,
+          previewPlatform: /facebook/.test(normalized) ? "Facebook" : "Instagram",
+          imageUrl: niche.imageUrl,
+          videoUrl: "",
+          videoThumb: "",
+          carousel: [
+            { title: "Oferta principal", description: "Destaque para o benefício central", image: niche.imageUrl, link: creativeLink },
+            { title: "Diferencial", description: "Prova de valor e praticidade", image: niche.imageUrl, link: creativeLink },
+            { title: "Próximo passo", description: "Chame para clicar e avançar", image: niche.imageUrl, link: creativeLink }
+          ]
+        },
+        tracking: {
+          pixel: "123456789",
+          conversionEvent: objective === "Mais mensagens" ? "Contact" : objective === "Mais visitas no site" ? "ViewContent" : objective === "Gerar leads" ? "Lead" : "Purchase",
+          customConversion: "",
+          conversionApi: "Ativada",
+          attributionWindow: "7d clique / 1d view",
+          domain: "www.novaads-demo.com",
+          utm: {
+            source: "meta",
+            medium: "paid_social",
+            campaign: "ai_generated_campaign",
+            content: normalizeText(niche.label).replace(/\s+/g, "_"),
+            term: objective.replace(/\s+/g, "_").toLowerCase()
+          },
+          goals: {
+            targetCpa: "",
+            targetRoas: objective === "Mais vendas" ? "2.5" : "",
+            leadGoal: objective === "Gerar leads" ? "40" : "",
+            messageGoal: objective === "Mais mensagens" ? "30" : ""
+          }
+        },
+        meta: {
+          assumptions,
+          missingFields
+        }
+      };
+    }
+
+    function applyAICampaignToState(aiCampaign, prompt) {
+      state.campaign = { ...state.campaign, ...aiCampaign.campaign };
+      state.identity = { ...state.identity, ...aiCampaign.identity };
+      state.audience = { ...state.audience, ...aiCampaign.audience };
+      state.budget = { ...state.budget, ...aiCampaign.budget };
+      state.destination = {
+        ...state.destination,
+        ...aiCampaign.destination,
+        website: { ...state.destination.website, ...aiCampaign.destination.website },
+        messaging: { ...state.destination.messaging, ...aiCampaign.destination.messaging },
+        form: { ...state.destination.form, ...aiCampaign.destination.form },
+        app: { ...state.destination.app, ...aiCampaign.destination.app },
+        catalog: { ...state.destination.catalog, ...aiCampaign.destination.catalog }
+      };
+      state.creative = {
+        ...state.creative,
+        ...aiCampaign.creative,
+        carousel: aiCampaign.creative.carousel
+      };
+      state.tracking = {
+        ...state.tracking,
+        ...aiCampaign.tracking,
+        utm: { ...state.tracking.utm, ...aiCampaign.tracking.utm },
+        goals: { ...state.tracking.goals, ...aiCampaign.tracking.goals }
+      };
+      state.ui = {
+        ...state.ui,
+        aiGenerated: true,
+        lastAiPrompt: prompt
+      };
+    }
+
+    function generateCampaignWithAI() {
+      const prompt = aiPromptInput.value.trim();
+      if (!prompt) {
+        showStatus("Escreva uma descrição da campanha para gerar sugestões automáticas.", "error");
+        return;
+      }
+
+      const aiCampaign = parseAICampaignPrompt(prompt);
+      applyAICampaignToState(aiCampaign, prompt);
+      renderAll();
+      closeAiModal();
+      saveDraft(false);
+      showStatus("Campanha preenchida com sugestões da IA. Revise antes de publicar.", "success");
+      document.getElementById("section-general").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showStatus(message, type = "success") {
+      clearTimeout(statusTimer);
+      statusMessage.textContent = message;
+      statusMessage.className = `status-message show ${type}`;
+      statusTimer = setTimeout(() => {
+        statusMessage.className = "status-message";
+      }, 3200);
+    }
+
+    function currencySymbol() {
+      const map = { BRL: "R$", USD: "US$", EUR: "€" };
+      return map[state.identity.currency] || "R$";
+    }
+
+    function formatMoney(value) {
+      if (value === "" || value === null || value === undefined) return "Não definido";
+      const amount = Number(value);
+      if (Number.isNaN(amount)) return value;
+      return `${currencySymbol()} ${amount.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    }
+
+    function getAudienceLabel() {
+      const locationParts = [state.audience.country, state.audience.region, state.audience.city].filter(Boolean);
+      const location = locationParts.join(", ") || "Localização não definida";
+      const languages = [state.audience.primaryLanguage, state.audience.additionalLanguages].filter(Boolean).join(", ");
+      return `${location}, ${state.audience.ageMin} a ${state.audience.ageMax} anos, ${state.audience.gender.toLowerCase()}, idioma ${languages.toLowerCase() || "não informado"}.`;
+    }
+
+    function getDestinationSummary() {
+      const type = state.destination.type;
+      if (type === "Site") return state.destination.website.finalUrl || "Site sem URL final";
+      if (["WhatsApp", "Messenger", "Instagram Direct"].includes(type)) return state.destination.messaging.channel || `${type} sem canal definido`;
+      if (type === "Formulário") return state.destination.form.name || "Formulário sem nome";
+      if (type === "App") return state.destination.app.appId || "App sem ID";
+      if (type === "Catálogo") return state.destination.catalog.name || "Catálogo sem nome";
+      return type;
+    }
+
+    function getTrackingSummary() {
+      const pixel = state.tracking.pixel || "Sem pixel";
+      const eventName = state.tracking.conversionEvent || "Sem evento";
+      return `${pixel} + ${eventName}`;
+    }
+
+    function calculateCompletion() {
+      const requiredPaths = [
+        "campaign.name",
+        "identity.adAccount",
+        "identity.facebookPage",
+        "audience.country",
+        "budget.amount",
+        "schedule.startDate",
+        "schedule.startTime",
+        "destination.type",
+        "creative.primaryText",
+        "creative.headline"
+      ];
+
+      if (state.destination.type === "Site") requiredPaths.push("destination.website.finalUrl");
+      if (["WhatsApp", "Messenger", "Instagram Direct"].includes(state.destination.type)) requiredPaths.push("destination.messaging.channel");
+      if (state.destination.type === "Formulário") requiredPaths.push("destination.form.name");
+
+      const filled = requiredPaths.filter((path) => String(getNestedValue(path) || "").trim() !== "").length;
+      return Math.round((filled / requiredPaths.length) * 100);
+    }
+
+    function getValidationItems() {
+      const items = [
+        {
+          ok: String(state.campaign.name).trim() !== "",
+          label: "Nome da campanha"
+        },
+        {
+          ok: String(state.identity.adAccount).trim() !== "",
+          label: "Conta de anúncio"
+        },
+        {
+          ok: String(state.identity.facebookPage).trim() !== "",
+          label: "Página do Facebook"
+        },
+        {
+          ok: String(state.audience.country).trim() !== "",
+          label: "Localização principal"
+        },
+        {
+          ok: Number(state.budget.amount) > 0,
+          label: "Orçamento"
+        },
+        {
+          ok: String(state.schedule.startDate).trim() !== "" && String(state.schedule.startTime).trim() !== "",
+          label: "Início da campanha"
+        },
+        {
+          ok: state.placements.mode === "Automáticos" || state.placements.selected.length > 0,
+          label: "Posicionamentos"
+        },
+        {
+          ok: String(state.creative.primaryText).trim() !== "" && String(state.creative.headline).trim() !== "",
+          label: "Criativo principal"
+        },
+        {
+          ok: (
+            (state.destination.type === "Site" && String(state.destination.website.finalUrl).trim() !== "") ||
+            (["WhatsApp", "Messenger", "Instagram Direct"].includes(state.destination.type) && String(state.destination.messaging.channel).trim() !== "") ||
+            (state.destination.type === "Formulário" && String(state.destination.form.name).trim() !== "") ||
+            (state.destination.type === "App" && String(state.destination.app.appId).trim() !== "") ||
+            (state.destination.type === "Catálogo" && String(state.destination.catalog.name).trim() !== "")
+          ),
+          label: "Destino configurado"
+        }
+      ];
+
+      if (!state.schedule.runContinuously && state.schedule.endDate && state.schedule.startDate) {
+        items.push({
+          ok: new Date(`${state.schedule.endDate}T${state.schedule.endTime || "23:59"}`) >= new Date(`${state.schedule.startDate}T${state.schedule.startTime || "00:00"}`),
+          label: "Período válido"
+        });
+      }
+
+      return items;
+    }
+
+    function getSectionCompletion(sectionId) {
+      switch (sectionId) {
+        case "general":
+          return !!state.campaign.name && !!state.campaign.objective;
+        case "identity":
+          return !!state.identity.adAccount && !!state.identity.facebookPage;
+        case "audience":
+          return !!state.audience.country;
+        case "budget":
+          return Number(state.budget.amount) > 0;
+        case "schedule":
+          return !!state.schedule.startDate && !!state.schedule.startTime;
+        case "placements":
+          return state.placements.mode === "Automáticos" || state.placements.selected.length > 0;
+        case "destination":
+          return !!getDestinationSummary();
+        case "creative":
+          return !!state.creative.primaryText && !!state.creative.headline;
+        case "tracking":
+          return !!state.tracking.pixel || !!state.tracking.domain;
+        case "review":
+          return getValidationItems().every((item) => item.ok);
+        default:
+          return false;
+      }
+    }
+
+    function renderSectionNav() {
+      sectionNav.innerHTML = sections.map((section, index) => `
+        <button type="button" class="nav-item ${index === 0 ? "active" : ""} ${getSectionCompletion(section.id) ? "complete" : ""}" data-target="section-${section.id}">
+          <div class="nav-bullet">${getSectionCompletion(section.id) ? "✓" : index + 1}</div>
+          <div>
+            <div class="nav-label">${section.label}</div>
+            <div class="nav-caption">${section.caption}</div>
+          </div>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".nav-item").forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = document.getElementById(button.dataset.target);
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    function renderObjectives() {
+      const container = document.getElementById("objectiveCards");
+      container.innerHTML = objectiveOptions.map((option) => `
+        <button type="button" class="choice-card ${state.campaign.objective === option.value ? "selected" : ""}" data-objective="${option.value}">
+          <div class="choice-icon">${option.icon}</div>
+          <div class="choice-title">${option.value}</div>
+          <div class="choice-desc">${option.description}</div>
+        </button>
+      `).join("");
+
+      container.querySelectorAll("[data-objective]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.campaign.objective = button.dataset.objective;
+          renderAll();
+        });
+      });
+    }
+
+    function renderPlacements() {
+      const container = document.getElementById("placementCards");
+      container.innerHTML = placementOptions.map((placement) => `
+        <button type="button" class="placement-card ${state.placements.selected.includes(placement.value) ? "selected" : ""}" data-placement="${placement.value}">
+          <strong>${placement.value}</strong>
+          <span>${placement.copy}</span>
+        </button>
+      `).join("");
+
+      container.querySelectorAll("[data-placement]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const value = button.dataset.placement;
+          if (state.placements.selected.includes(value)) {
+            state.placements.selected = state.placements.selected.filter((item) => item !== value);
+          } else {
+            state.placements.selected.push(value);
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function renderWeekDays() {
+      const container = document.getElementById("dayChips");
+      container.innerHTML = weekDays.map((day) => `
+        <button type="button" class="day-chip ${state.schedule.days.includes(day) ? "selected" : ""}" data-day="${day}">${day}</button>
+      `).join("");
+
+      container.querySelectorAll("[data-day]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const day = button.dataset.day;
+          if (state.schedule.days.includes(day)) {
+            state.schedule.days = state.schedule.days.filter((value) => value !== day);
+          } else {
+            state.schedule.days.push(day);
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function bindInputs() {
+      document.querySelectorAll("[data-bind]").forEach((input) => {
+        const path = input.dataset.bind;
+        const value = getNestedValue(path);
+        input.value = value ?? "";
+
+        input.oninput = (event) => {
+          setNestedValue(path, event.target.value);
+          if (path === "campaign.name") {
+            document.getElementById("sidebarCampaignName").textContent = event.target.value || "Campanha sem nome";
+          }
+          renderAll();
+        };
+
+        input.onchange = (event) => {
+          setNestedValue(path, event.target.value);
+          renderAll();
+        };
+      });
+    }
+
+    function bindStaticToggles() {
+      document.querySelectorAll("[data-toggle]").forEach((row) => {
+        row.addEventListener("click", (event) => {
+          if (event.target.closest("input, select, textarea")) return;
+          const path = row.dataset.toggle;
+          setNestedValue(path, !getNestedValue(path));
+          renderAll();
+        });
+      });
+
+      document.getElementById("ageMin").addEventListener("input", (event) => {
+        state.audience.ageMin = Number(event.target.value);
+        if (state.audience.ageMin > state.audience.ageMax) state.audience.ageMax = state.audience.ageMin;
+        renderAll();
+      });
+
+      document.getElementById("ageMax").addEventListener("input", (event) => {
+        state.audience.ageMax = Number(event.target.value);
+        if (state.audience.ageMax < state.audience.ageMin) state.audience.ageMin = state.audience.ageMax;
+        renderAll();
+      });
+
+      document.querySelectorAll("#genderCards [data-value]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.audience.gender = button.dataset.value;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-budget-chip]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.budget.amount = button.dataset.budgetChip;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-budget-type]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.budget.type = button.dataset.budgetType;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-placement-mode]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.placements.mode = button.dataset.placementMode;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-device]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.placements.device = button.dataset.device;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-os]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const value = button.dataset.os;
+          if (state.placements.os.includes(value)) {
+            state.placements.os = state.placements.os.filter((item) => item !== value);
+          } else {
+            state.placements.os.push(value);
+          }
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-destination-type]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.destination.type = button.dataset.destinationType;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-creative-type]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.creative.type = button.dataset.creativeType;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-preview-mode]").forEach((button) => {
+        button.addEventListener("click", () => {
+          previewMode = button.dataset.previewMode;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-collapsible]").forEach((box) => {
+        const toggle = box.querySelector(".collapsible-toggle");
+        if (!toggle) return;
+        toggle.addEventListener("click", () => {
+          box.classList.toggle("open");
+          const content = box.querySelector(".collapsible-content");
+          if (content && !content.style.display) {
+            content.style.display = box.classList.contains("open") ? "block" : "none";
+          } else if (content) {
+            content.style.display = box.classList.contains("open") ? "block" : "none";
+          }
+        });
+      });
+    }
+
+    function renderToggles() {
+      document.getElementById("abTestSwitch").classList.toggle("active", state.campaign.abTest);
+      document.getElementById("campaignBudgetSwitch").classList.toggle("active", state.campaign.campaignBudgetOptimization);
+      document.getElementById("advantageAudienceSwitch").classList.toggle("active", state.audience.advantageAudience);
+      document.getElementById("runContinuouslySwitch").classList.toggle("active", state.schedule.runContinuously);
+      document.getElementById("pauseAtEndSwitch").classList.toggle("active", state.schedule.pauseAtEnd);
+
+      document.querySelectorAll("[data-budget-type]").forEach((button) => {
+        button.classList.toggle("selected", button.dataset.budgetType === state.budget.type);
+      });
+
+      document.querySelectorAll("[data-budget-chip]").forEach((button) => {
+        button.classList.toggle("selected", button.dataset.budgetChip === String(state.budget.amount));
+      });
+
+      document.querySelectorAll("#genderCards [data-value]").forEach((button) => {
+        button.classList.toggle("selected", button.dataset.value === state.audience.gender);
+      });
+
+      document.querySelectorAll("[data-placement-mode]").forEach((button) => {
+        button.classList.toggle("selected", button.dataset.placementMode === state.placements.mode);
+      });
+
+      document.querySelectorAll("[data-device]").forEach((button) => {
+        button.classList.toggle("selected", button.dataset.device === state.placements.device);
+      });
+
+      document.querySelectorAll("[data-os]").forEach((button) => {
+        button.classList.toggle("selected", state.placements.os.includes(button.dataset.os));
+      });
+
+      document.querySelectorAll("[data-destination-type]").forEach((button) => {
+        button.classList.toggle("selected", button.dataset.destinationType === state.destination.type);
+      });
+
+      document.querySelectorAll("[data-creative-type]").forEach((button) => {
+        button.classList.toggle("selected", button.dataset.creativeType === state.creative.type);
+      });
+
+      document.querySelectorAll("[data-preview-mode]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.previewMode === previewMode);
+      });
+    }
+
+    function renderAudienceSummary() {
+      document.getElementById("ageMin").value = state.audience.ageMin;
+      document.getElementById("ageMax").value = state.audience.ageMax;
+      document.getElementById("ageSummary").textContent = `Pessoas entre ${state.audience.ageMin} e ${state.audience.ageMax} anos`;
+      document.getElementById("audienceQuickRead").textContent = getAudienceLabel();
+    }
+
+    function renderBudgetEstimate() {
+      const budget = Number(state.budget.amount || 0);
+      const baseMultiplier = state.campaign.objective === "Mais vendas" ? 42 : 58;
+      const reachMin = Math.round(budget * baseMultiplier);
+      const reachMax = Math.round(budget * (baseMultiplier * 2.4));
+      const clicksMin = Math.round(budget * 0.6);
+      const clicksMax = Math.round(budget * 1.6);
+      const resultsMin = Math.max(1, Math.round(budget / 30));
+      const resultsMax = Math.max(2, Math.round(budget / 8));
+
+      document.getElementById("budgetEstimateText").textContent =
+        `Com esse investimento, a campanha pode alcançar entre ${reachMin.toLocaleString("pt-BR")} e ${reachMax.toLocaleString("pt-BR")} pessoas por ${state.budget.type === "Diário" ? "dia" : "período"}, gerar ${clicksMin} a ${clicksMax} cliques e ${resultsMin} a ${resultsMax} resultados estimados.`;
+
+      document.getElementById("kpiReach").textContent = `${reachMin.toLocaleString("pt-BR")} a ${reachMax.toLocaleString("pt-BR")}`;
+      document.getElementById("kpiClicks").textContent = `${clicksMin} a ${clicksMax}`;
+      document.getElementById("kpiResults").textContent = `${resultsMin} a ${resultsMax}`;
+    }
+
+    function getPreviewImage() {
+      if (state.creative.type === "Vídeo") return state.creative.videoThumb || state.creative.imageUrl;
+      return state.creative.imageUrl;
+    }
+
+    function getPreviewInitials() {
+      const base = (state.creative.pageDisplayName || state.identity.displayName || "NovaAds").trim().split(" ").filter(Boolean);
+      return base.slice(0, 2).map((chunk) => chunk[0].toUpperCase()).join("") || "NA";
+    }
+
+    function renderPreview() {
+      const previewName = state.creative.pageDisplayName || state.identity.displayName || state.identity.facebookPage || "NovaAds";
+      const previewText = state.creative.primaryText || "Seu texto principal vai aparecer aqui conforme você digita.";
+      const previewHeadline = state.creative.headline || "Sua headline";
+      const previewDescription = state.creative.description || "Sua descrição de apoio aparecerá aqui.";
+      const link = state.creative.link || state.destination.website.finalUrl || state.destination.website.displayUrl || "seusite.com";
+      const image = getPreviewImage();
+      const displayLabel = `${state.creative.previewPlatform} ${previewMode === "feed" ? "Feed" : "Stories / Reels"}`;
+
+      document.getElementById("previewPlatformLabel").textContent = displayLabel;
+      document.getElementById("feedName").textContent = previewName;
+      document.getElementById("storyName").textContent = previewName;
+      document.getElementById("feedAvatar").textContent = getPreviewInitials();
+      document.getElementById("storyAvatar").textContent = getPreviewInitials();
+      document.getElementById("feedText").textContent = previewText;
+      document.getElementById("storyText").textContent = state.creative.secondaryCaption || previewText;
+      document.getElementById("feedHeadline").textContent = previewHeadline;
+      document.getElementById("storyHeadline").textContent = previewHeadline;
+      document.getElementById("feedDescription").textContent = previewDescription;
+      document.getElementById("storyDescription").textContent = previewDescription;
+      document.getElementById("feedCta").textContent = state.creative.cta;
+      document.getElementById("storyCta").textContent = state.creative.cta;
+      document.getElementById("feedLink").textContent = link.replace(/^https?:\/\//, "");
+
+      const feedMedia = document.getElementById("feedMedia");
+      const storyPreview = document.getElementById("storyPreview");
+
+      if (image) {
+        feedMedia.style.setProperty("--preview-image", `url('${image}')`);
+        storyPreview.style.setProperty("--story-background", `url('${image}') center / cover`);
+        feedMedia.textContent = state.creative.type === "Vídeo" ? "Prévia do vídeo usando a thumb definida" : "";
+      } else {
+        feedMedia.style.removeProperty("--preview-image");
+        storyPreview.style.removeProperty("--story-background");
+        feedMedia.textContent = state.creative.type === "Vídeo" ? "Adicione uma thumb do vídeo para simular a peça." : "Adicione uma imagem ou vídeo para visualizar o criativo.";
+      }
+
+      if (state.creative.type === "Carrossel") {
+        const slides = state.creative.carousel.map((item) => `
+          <div class="carousel-mini" style="${item.image ? `background-image: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.9)), url('${item.image}')` : "background-image: linear-gradient(135deg, #e5edf9, #d7e6fb);"}">
+            <strong>${item.title || "Título do card"}</strong>
+            <span>${item.description || "Descrição do card"}</span>
+          </div>
+        `).join("");
+        feedMedia.innerHTML = `<div class="carousel-list">${slides}</div>`;
+      } else {
+        feedMedia.innerHTML = feedMedia.textContent;
+      }
+
+      document.getElementById("feedMeta").textContent = `${state.creative.previewPlatform} • Patrocinado`;
+      document.getElementById("feedPreview").classList.toggle("hidden", previewMode !== "feed");
+      document.getElementById("storyPreview").classList.toggle("hidden", previewMode !== "story");
+    }
+
+    function renderConditionalBlocks() {
+      const destinationType = state.destination.type;
+      const isMessaging = ["WhatsApp", "Messenger", "Instagram Direct"].includes(destinationType);
+
+      document.getElementById("destinationSite").classList.toggle("hidden", destinationType !== "Site");
+      document.getElementById("destinationMessage").classList.toggle("hidden", !isMessaging);
+      document.getElementById("destinationForm").classList.toggle("hidden", destinationType !== "Formulário");
+      document.getElementById("destinationApp").classList.toggle("hidden", destinationType !== "App");
+      document.getElementById("destinationCatalog").classList.toggle("hidden", destinationType !== "Catálogo");
+      document.getElementById("manualPlacementsBlock").classList.toggle("hidden", state.placements.mode !== "Manuais");
+
+      document.getElementById("carouselEditor").classList.toggle("hidden", state.creative.type !== "Carrossel");
+      document.getElementById("endDate").disabled = state.schedule.runContinuously;
+      document.getElementById("endTime").disabled = state.schedule.runContinuously;
+    }
+
+    function renderSummary() {
+      const completion = calculateCompletion();
+      document.getElementById("sidebarCampaignName").textContent = state.campaign.name || "Campanha sem nome";
+      document.getElementById("sidebarProgressText").textContent = `${completion}% concluído`;
+      document.getElementById("summaryCampaign").textContent = state.campaign.name || "Campanha sem nome";
+      document.getElementById("summaryObjective").textContent = state.campaign.objective;
+      document.getElementById("summaryIdentity").textContent = [state.identity.adAccount, state.identity.facebookPage, state.identity.instagramAccount].filter(Boolean).join(" • ") || "Selecione uma conta e uma página";
+      document.getElementById("summaryAudience").textContent = getAudienceLabel();
+      document.getElementById("summaryBudget").textContent = `${formatMoney(state.budget.amount)} por ${state.budget.type === "Diário" ? "dia" : "período"}`;
+      document.getElementById("summaryCta").textContent = state.creative.cta;
+      document.getElementById("summaryDestination").textContent = `${state.destination.type} • ${getDestinationSummary()}`;
+      document.getElementById("summaryTracking").textContent = getTrackingSummary();
+      document.getElementById("progressPercent").textContent = `${completion}%`;
+      document.getElementById("progressFill").style.width = `${completion}%`;
+      document.getElementById("kpiPublishStatus").textContent = getValidationItems().every((item) => item.ok) ? "Pronta para publicar" : "Em rascunho";
+      aiHelperBadge.classList.toggle("show", !!state.ui?.aiGenerated);
+    }
+
+    function buildPayload() {
+      return {
+        meta: {
+          generatedAt: new Date().toISOString(),
+          completion: calculateCompletion(),
+          source: "NovaAds Campaign Builder"
+        },
+        campaign: structuredClone(state.campaign),
+        identity: structuredClone(state.identity),
+        audience: structuredClone(state.audience),
+        budget: structuredClone(state.budget),
+        schedule: structuredClone(state.schedule),
+        placements: structuredClone(state.placements),
+        destination: structuredClone(state.destination),
+        creative: structuredClone(state.creative),
+        tracking: structuredClone(state.tracking),
+        summary: {
+          audienceLabel: getAudienceLabel(),
+          destinationSummary: getDestinationSummary(),
+          trackingSummary: getTrackingSummary()
+        }
+      };
+    }
+
+    function renderReview() {
+      const validationItems = getValidationItems();
+      const validationContainer = document.getElementById("validationChips");
+      const quickValidationContainer = document.getElementById("quickValidationChips");
+
+      const validationHtml = validationItems.map((item) => `
+        <div class="summary-chip ${item.ok ? "ok" : "error"}">${item.ok ? "✓" : "!"} ${item.label}</div>
+      `).join("");
+
+      validationContainer.innerHTML = validationHtml;
+      quickValidationContainer.innerHTML = validationHtml;
+
+      const reviewBlocks = [
+        { title: "Campanha", lines: [state.campaign.name || "Sem nome", state.campaign.objective, `${state.campaign.status} • ${state.campaign.buyingType}`, `Categoria: ${state.campaign.specialCategory}`] },
+        { title: "Conta", lines: [state.identity.adAccount || "Conta pendente", state.identity.facebookPage || "Página pendente", state.identity.instagramAccount || "Instagram opcional", `${state.identity.timeZone} • ${state.identity.currency}`] },
+        { title: "Público", lines: [getAudienceLabel(), state.audience.advantageAudience ? "Otimização de público ativada" : "Otimização de público desativada", `Interesses: ${state.audience.interests || "Não informado"}`] },
+        { title: "Orçamento", lines: [`${formatMoney(state.budget.amount)} por ${state.budget.type === "Diário" ? "dia" : "período"}`, state.budget.bidStrategy, `Janela: ${state.budget.conversionWindow}`] },
+        { title: "Agenda", lines: [`Início: ${state.schedule.startDate || "Sem data"} ${state.schedule.startTime || ""}`, state.schedule.runContinuously ? "Rodando continuamente" : `Fim: ${state.schedule.endDate || "Sem data"} ${state.schedule.endTime || ""}`, `Dias: ${state.schedule.days.join(", ") || "Todos"}`] },
+        { title: "Posicionamentos", lines: [state.placements.mode, state.placements.mode === "Manuais" ? state.placements.selected.join(", ") || "Nenhum selecionado" : "A plataforma distribuirá automaticamente", `${state.placements.device} • ${state.placements.os.join(", ") || "Todos os sistemas"}`] },
+        { title: "Destino", lines: [state.destination.type, getDestinationSummary(), state.destination.website.utmBundle || state.tracking.utm.campaign || "Sem parâmetros extras"] },
+        { title: "Criativo", lines: [state.creative.type, state.creative.headline || "Sem headline", state.creative.cta, state.creative.primaryText || "Sem texto"] },
+        { title: "Rastreamento", lines: [getTrackingSummary(), state.tracking.attributionWindow, `UTM: ${state.tracking.utm.source}/${state.tracking.utm.medium}/${state.tracking.utm.campaign}`] }
+      ];
+
+      document.getElementById("reviewGrid").innerHTML = reviewBlocks.map((block) => `
+        <div class="review-card">
+          <h4>${block.title}</h4>
+          <ul>${block.lines.map((line) => `<li>${line}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+
+      finalJson.textContent = JSON.stringify(buildPayload(), null, 2);
+    }
+
+    function validateForm() {
+      const fieldChecks = [
+        { selector: "[data-required='campaign.name']", ok: String(state.campaign.name).trim() !== "" },
+        { selector: "[data-required='identity.adAccount']", ok: String(state.identity.adAccount).trim() !== "" },
+        { selector: "[data-required='identity.facebookPage']", ok: String(state.identity.facebookPage).trim() !== "" },
+        { selector: "[data-required='audience.country']", ok: String(state.audience.country).trim() !== "" },
+        { selector: "[data-required='budget.amount']", ok: Number(state.budget.amount) > 0 },
+        { selector: "[data-required='schedule.startDate']", ok: String(state.schedule.startDate).trim() !== "" },
+        { selector: "[data-required='schedule.startTime']", ok: String(state.schedule.startTime).trim() !== "" },
+        { selector: "[data-required='destination.type']", ok: String(state.destination.type).trim() !== "" },
+        { selector: "[data-required='creative.primaryText']", ok: String(state.creative.primaryText).trim() !== "" },
+        { selector: "[data-required='creative.headline']", ok: String(state.creative.headline).trim() !== "" }
+      ];
+
+      if (state.destination.type === "Site") {
+        fieldChecks.push({ selector: "[data-required='destination.website.finalUrl']", ok: String(state.destination.website.finalUrl).trim() !== "" });
+      }
+
+      if (["WhatsApp", "Messenger", "Instagram Direct"].includes(state.destination.type)) {
+        fieldChecks.push({ selector: "[data-required='destination.messaging.channel']", ok: String(state.destination.messaging.channel).trim() !== "" });
+      }
+
+      if (state.destination.type === "Formulário") {
+        fieldChecks.push({ selector: "[data-required='destination.form.name']", ok: String(state.destination.form.name).trim() !== "" });
+      }
+
+      document.querySelectorAll(".field.invalid").forEach((field) => field.classList.remove("invalid"));
+
+      fieldChecks.forEach((check) => {
+        const field = document.querySelector(check.selector);
+        if (field) field.classList.toggle("invalid", !check.ok);
+      });
+
+      if (!state.schedule.runContinuously && state.schedule.endDate && state.schedule.startDate) {
+        const start = new Date(`${state.schedule.startDate}T${state.schedule.startTime || "00:00"}`);
+        const end = new Date(`${state.schedule.endDate}T${state.schedule.endTime || "23:59"}`);
+        if (end < start) {
+          showStatus("A data final não pode ser anterior ao início da campanha.", "error");
+          document.getElementById("section-schedule").scrollIntoView({ behavior: "smooth" });
+          return false;
+        }
+      }
+
+      const firstInvalid = fieldChecks.find((check) => !check.ok);
+      if (firstInvalid) {
+        const element = document.querySelector(firstInvalid.selector);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        showStatus("Ainda faltam alguns campos obrigatórios antes de publicar.", "error");
+        return false;
+      }
+
+      return true;
+    }
+
+    function saveDraft(showFeedback = true) {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      if (showFeedback) showStatus("Rascunho salvo localmente com sucesso.", "success");
+    }
+
+    function restoreDraft(showFeedback = true) {
+      const rawDraft = localStorage.getItem(storageKey);
+      if (!rawDraft) {
+        if (showFeedback) showStatus("Nenhum rascunho salvo foi encontrado neste navegador.", "error");
+        return;
+      }
+
+      try {
+        const parsedDraft = JSON.parse(rawDraft);
+        state = structuredClone(defaultState);
+        state = {
+          ...state,
+          ...parsedDraft,
+          campaign: { ...defaultState.campaign, ...parsedDraft.campaign },
+          identity: { ...defaultState.identity, ...parsedDraft.identity },
+          audience: { ...defaultState.audience, ...parsedDraft.audience },
+          budget: { ...defaultState.budget, ...parsedDraft.budget },
+          schedule: {
+            ...defaultState.schedule,
+            ...parsedDraft.schedule,
+            days: parsedDraft.schedule?.days || defaultState.schedule.days,
+            timeSlots: parsedDraft.schedule?.timeSlots || defaultState.schedule.timeSlots
+          },
+          placements: {
+            ...defaultState.placements,
+            ...parsedDraft.placements,
+            selected: parsedDraft.placements?.selected || defaultState.placements.selected,
+            os: parsedDraft.placements?.os || defaultState.placements.os
+          },
+          destination: {
+            ...defaultState.destination,
+            ...parsedDraft.destination,
+            website: { ...defaultState.destination.website, ...parsedDraft.destination?.website },
+            messaging: { ...defaultState.destination.messaging, ...parsedDraft.destination?.messaging },
+            form: { ...defaultState.destination.form, ...parsedDraft.destination?.form },
+            app: { ...defaultState.destination.app, ...parsedDraft.destination?.app },
+            catalog: { ...defaultState.destination.catalog, ...parsedDraft.destination?.catalog }
+          },
+          creative: {
+            ...defaultState.creative,
+            ...parsedDraft.creative,
+            carousel: parsedDraft.creative?.carousel || defaultState.creative.carousel
+          },
+          tracking: {
+            ...defaultState.tracking,
+            ...parsedDraft.tracking,
+            utm: { ...defaultState.tracking.utm, ...parsedDraft.tracking?.utm },
+            goals: { ...defaultState.tracking.goals, ...parsedDraft.tracking?.goals }
+          },
+          ui: {
+            ...defaultState.ui,
+            ...parsedDraft.ui
+          }
+        };
+        renderAll();
+        if (showFeedback) showStatus("Rascunho restaurado com sucesso.", "success");
+      } catch (error) {
+        if (showFeedback) showStatus("Não foi possível restaurar o rascunho salvo.", "error");
+      }
+    }
+
+    function publishCampaign() {
+      renderReview();
+      if (!validateForm()) return;
+      const payload = buildPayload();
+      publishedJson.textContent = JSON.stringify(payload, null, 2);
+      successOverlay.classList.add("show");
+      document.getElementById("kpiPublishStatus").textContent = "Publicada com sucesso";
+      showStatus("Campanha publicada com sucesso neste protótipo.", "success");
+    }
+
+    function markActiveSection() {
+      const sectionElements = document.querySelectorAll(".form-section");
+      let currentId = "section-general";
+
+      sectionElements.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= 180) currentId = section.id;
+      });
+
+      document.querySelectorAll(".nav-item").forEach((button) => {
+        button.classList.toggle("active", button.dataset.target === currentId);
+      });
+    }
+
+    function renderAll() {
+      renderSectionNav();
+      renderObjectives();
+      renderPlacements();
+      renderWeekDays();
+      bindInputs();
+      renderToggles();
+      renderAudienceSummary();
+      renderBudgetEstimate();
+      renderConditionalBlocks();
+      renderPreview();
+      renderSummary();
+      renderReview();
+      markActiveSection();
+    }
+
+    document.getElementById("saveDraftBtn").addEventListener("click", () => saveDraft(true));
+    document.getElementById("saveDraftBottomBtn").addEventListener("click", () => saveDraft(true));
+    document.getElementById("restoreDraftBtn").addEventListener("click", () => restoreDraft(true));
+    document.getElementById("reviewBtn").addEventListener("click", () => {
+      renderReview();
+      document.getElementById("section-review").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("reviewOnlyBtn").addEventListener("click", () => renderReview());
+    document.getElementById("publishTopBtn").addEventListener("click", publishCampaign);
+    document.getElementById("publishBottomBtn").addEventListener("click", publishCampaign);
+    document.getElementById("closeSuccessBtn").addEventListener("click", () => successOverlay.classList.remove("show"));
+    document.getElementById("openAiModalBtn").addEventListener("click", openAiModal);
+    document.getElementById("closeAiModalBtn").addEventListener("click", closeAiModal);
+    document.getElementById("cancelAiModalBtn").addEventListener("click", closeAiModal);
+    document.getElementById("generateAiCampaignBtn").addEventListener("click", generateCampaignWithAI);
+    document.getElementById("resetFormBtn").addEventListener("click", () => {
+      state = structuredClone(defaultState);
+      successOverlay.classList.remove("show");
+      saveDraft(false);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener("scroll", markActiveSection);
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeAiModal();
+      }
+    });
+    aiOverlay.addEventListener("click", (event) => {
+      if (event.target === aiOverlay) {
+        closeAiModal();
+      }
+    });
+    form.addEventListener("submit", (event) => event.preventDefault());
+
+    bindStaticToggles();
+    restoreDraft(false);
+    renderAll();
+  </script>
+</body>
+</html>
